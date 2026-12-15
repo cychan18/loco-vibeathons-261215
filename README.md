@@ -7,6 +7,9 @@ Next.js 放 Vercel，資料放 Convex。規格在 [SPEC.md](SPEC.md)。供應商
 數字以 `docs/loco_bike_spare_parts_model.xlsx` 同 SPEC 第 6 節為準。
 
 Demo Accounts: (all password is `loco-demo`)
+
 admin
+
 technician
+
 dispatcher
