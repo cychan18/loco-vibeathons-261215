@@ -1,41 +1,36 @@
-import Link from "next/link";
 import { ReactNode } from "react";
 import { ConvexClientProvider } from "./ConvexClientProvider";
+import { SiteFooter } from "./components/SiteFooter";
+import { SiteHeader } from "./components/SiteHeader";
 import "./globals.css";
 
-const NAV = [
-  { href: "/", label: "調度" },
-  { href: "/approvals", label: "批核" },
-  { href: "/products", label: "商品" },
-  { href: "/purchase", label: "採購" },
-  { href: "/reports/purchases", label: "採購報表" },
-  { href: "/warehouse", label: "站點庫存" },
-  { href: "/kiosk", label: "站點登記" },
-];
-
 export const metadata = {
-  title: "LocoBike 備件追蹤",
-  description: "單車備件追蹤與補貨",
+  title: "單車零件調度",
+  description: "中央倉庫存健康、突發批核與沙田站登記",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="zh-Hant">
-      <body>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap"
+          rel="stylesheet"
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="bg-background font-sans text-body-md text-on-background antialiased">
         <ConvexClientProvider>
-          <header className="border-b border-stone-300 bg-white">
-            <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-4 py-3">
-              <strong>LocoBike 備件</strong>
-              <nav className="flex flex-wrap gap-3 text-sm">
-                {NAV.map((item) => (
-                  <Link key={item.href} href={item.href} className="underline">
-                    {item.label}
-                  </Link>
-                ))}
-              </nav>
-            </div>
-          </header>
-          {children}
+          <div className="flex min-h-screen flex-col">
+            <SiteHeader />
+            <div className="flex-1">{children}</div>
+            <SiteFooter />
+          </div>
         </ConvexClientProvider>
       </body>
     </html>

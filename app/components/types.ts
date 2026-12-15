@@ -1,0 +1,9 @@
+import type { FunctionReturnType } from "convex/server";
+import type { api } from "@/convex/_generated/api";
+
+export type RadarSnapshot = FunctionReturnType<typeof api.inventory.radar>;
+export type RadarItem = RadarSnapshot["items"][number];
+export type KioskStockRow = FunctionReturnType<typeof api.inventory.kioskStock>[number];
+export type SurgeSnapshot = FunctionReturnType<typeof api.dispatch.surgeAlerts>;
+export type SurgeAlert = SurgeSnapshot["alerts"][number];
+export type TransferSuggestion = NonNullable<SurgeAlert["transfer_suggestion"]>;
