@@ -2,7 +2,7 @@
 
 Stitch 專案：[Loco Vibeathons 20261215](https://stitch.withgoogle.com/projects/8473844321723332813)
 
-專案 id：`8473844321723332813`。私人，尚未有畫面。10:20–11:40 在這個專案生成下面七個畫面，把每個畫面的開啟連結寫回這裡。
+專案 id：`8473844321723332813`。七個畫面已在這個專案生成，開啟連結寫在下面各節。
 
 生成時對住本目錄的 HTML 同 PNG。全域導覽列包含 7 個路由：`調度`（`/`）、`批核`（`/approvals`）、`商品`（`/products`）、`採購`（`/purchase`）、`採購報表`（`/reports/purchases`）、`站點庫存`（`/warehouse`）、`站點登記`（`/kiosk`）。
 
@@ -12,6 +12,7 @@ Stitch 專案：[Loco Vibeathons 20261215](https://stitch.withgoogle.com/project
 
 - 稿：[dispatcher-dashboard.html](dispatcher-dashboard.html)
 - 截圖：[dispatcher-dashboard.png](dispatcher-dashboard.png)
+- 開啟：https://stitch.withgoogle.com/projects/8473844321723332813?node-id=node_9136977217877134385
 
 ## 2. 突發需求批核（`/approvals`）
 
@@ -19,6 +20,7 @@ Stitch 專案：[Loco Vibeathons 20261215](https://stitch.withgoogle.com/project
 
 - 稿：[approvals.html](approvals.html)
 - 截圖：[approvals.png](approvals.png)
+- 開啟：https://stitch.withgoogle.com/projects/8473844321723332813?node-id=node_4560955627282615427
 
 ## 3. 商品清單（`/products`）
 
@@ -26,6 +28,7 @@ Stitch 專案：[Loco Vibeathons 20261215](https://stitch.withgoogle.com/project
 
 - 稿：[products.html](products.html)
 - 截圖：[products.png](products.png)
+- 開啟：https://stitch.withgoogle.com/projects/8473844321723332813?node-id=node_3019522544632137113
 
 ## 4. 採購與收貨對單（`/purchase`）
 
@@ -33,6 +36,7 @@ Stitch 專案：[Loco Vibeathons 20261215](https://stitch.withgoogle.com/project
 
 - 稿：[purchase.html](purchase.html)
 - 截圖：[purchase.png](purchase.png)
+- 開啟：https://stitch.withgoogle.com/projects/8473844321723332813?node-id=node_12830670453484749013
 
 ## 5. 採購金額報表（`/reports/purchases`）
 
@@ -40,6 +44,7 @@ Stitch 專案：[Loco Vibeathons 20261215](https://stitch.withgoogle.com/project
 
 - 稿：[purchase-report.html](purchase-report.html)
 - 截圖：[purchase-report.png](purchase-report.png)
+- 開啟：https://stitch.withgoogle.com/projects/8473844321723332813?node-id=node_829975670236657531
 
 ## 6. 站點實倉庫存（`/warehouse`）
 
@@ -47,6 +52,7 @@ Stitch 專案：[Loco Vibeathons 20261215](https://stitch.withgoogle.com/project
 
 - 稿：[warehouse.html](warehouse.html)
 - 截圖：[warehouse.png](warehouse.png)
+- 開啟：https://stitch.withgoogle.com/projects/8473844321723332813?node-id=node_13597801118946350203
 
 ## 7. 站點維修人員手機登記頁（`/kiosk`）
 
@@ -54,3 +60,4 @@ Stitch 專案：[Loco Vibeathons 20261215](https://stitch.withgoogle.com/project
 
 - 稿：[kiosk-mobile.html](kiosk-mobile.html)
 - 截圖：[kiosk-mobile.png](kiosk-mobile.png)
+- 開啟：https://stitch.withgoogle.com/projects/8473844321723332813?node-id=node_11978114922592634857
