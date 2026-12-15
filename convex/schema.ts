@@ -25,6 +25,7 @@ const requestStatus = v.union(
   v.literal("in_transit"),
   v.literal("received"),
   v.literal("rejected"),
+  v.literal("dispatched"),
 );
 
 const approvalAction = v.union(
