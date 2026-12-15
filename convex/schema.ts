@@ -1,0 +1,125 @@
+import { defineSchema, defineTable } from "convex/server";
+import { v } from "convex/values";
+
+const partCategory = v.union(
+  v.literal("standard"),
+  v.literal("special_order"),
+);
+
+const locationType = v.union(
+  v.literal("central_warehouse"),
+  v.literal("repair_kiosk"),
+);
+
+const txType = v.union(
+  v.literal("arrival"),
+  v.literal("transfer"),
+  v.literal("repair_consumed"),
+  v.literal("kiosk_to_kiosk"),
+);
+
+const requestStatus = v.union(
+  v.literal("pending"),
+  v.literal("approved"),
+  v.literal("dispatched"),
+  v.literal("rejected"),
+);
+
+const purchaseOrderStatus = v.union(
+  v.literal("draft"),
+  v.literal("sent"),
+  v.literal("partial"),
+  v.literal("received"),
+  v.literal("cancelled"),
+);
+
+export default defineSchema({
+  parts: defineTable({
+    part_id: v.string(),
+    name: v.string(),
+    category: partCategory,
+    lead_time_days: v.number(),
+    daily_demand: v.number(),
+  }).index("by_part_id", ["part_id"]),
+
+  locations: defineTable({
+    location_id: v.string(),
+    name: v.string(),
+    type: locationType,
+    district: v.string(),
+  }).index("by_location_id", ["location_id"]),
+
+  inventory: defineTable({
+    location_id: v.string(),
+    part_id: v.string(),
+    physical_qty: v.number(),
+    in_transit_qty: v.number(),
+    updated_at: v.number(),
+  })
+    .index("by_location_and_part", ["location_id", "part_id"])
+    .index("by_location", ["location_id"]),
+
+  inventory_transactions: defineTable({
+    tx_id: v.string(),
+    part_id: v.string(),
+    from_location_id: v.string(),
+    to_location_id: v.string(),
+    tx_type: txType,
+    qty: v.number(),
+    staff_id: v.string(),
+    notes: v.string(),
+    created_at: v.number(),
+  })
+    .index("by_tx_id", ["tx_id"])
+    .index("by_part", ["part_id"]),
+
+  kiosk_requests: defineTable({
+    request_id: v.string(),
+    kiosk_id: v.string(),
+    part_id: v.string(),
+    kiosk_daily_avg: v.number(),
+    requested_qty: v.number(),
+    approved_qty: v.number(),
+    is_surge: v.boolean(),
+    status: requestStatus,
+    created_at: v.number(),
+  })
+    .index("by_request_id", ["request_id"])
+    .index("by_part", ["part_id"])
+    .index("by_status", ["status"])
+    .index("by_kiosk", ["kiosk_id"]),
+
+  suppliers: defineTable({
+    supplier_id: v.string(),
+    name: v.string(),
+    category: partCategory,
+  }).index("by_supplier_id", ["supplier_id"]),
+
+  part_suppliers: defineTable({
+    part_id: v.string(),
+    supplier_id: v.string(),
+    lead_time_days: v.number(),
+    moq: v.number(),
+    unit_price_hkd: v.number(),
+    is_preferred: v.boolean(),
+  })
+    .index("by_part", ["part_id"])
+    .index("by_part_supplier", ["part_id", "supplier_id"]),
+
+  purchase_orders: defineTable({
+    po_id: v.string(),
+    supplier_id: v.string(),
+    part_id: v.string(),
+    ordered_qty: v.number(),
+    unit_price_hkd: v.number(),
+    received_qty: v.number(),
+    status: purchaseOrderStatus,
+    expected_on: v.string(),
+    created_at: v.number(),
+    sent_at: v.optional(v.number()),
+    staff_id: v.string(),
+  })
+    .index("by_po_id", ["po_id"])
+    .index("by_part", ["part_id"])
+    .index("by_status", ["status"]),
+});
