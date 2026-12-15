@@ -21,8 +21,18 @@ const txType = v.union(
 const requestStatus = v.union(
   v.literal("pending"),
   v.literal("approved"),
-  v.literal("dispatched"),
+  v.literal("shipped"),
+  v.literal("in_transit"),
+  v.literal("received"),
   v.literal("rejected"),
+);
+
+const approvalAction = v.union(
+  v.literal("approved"),
+  v.literal("rejected"),
+  v.literal("shipped"),
+  v.literal("in_transit"),
+  v.literal("received"),
 );
 
 const purchaseOrderStatus = v.union(
@@ -121,6 +131,18 @@ export default defineSchema({
     .index("by_part", ["part_id"])
     .index("by_status", ["status"])
     .index("by_kiosk", ["kiosk_id"]),
+
+  approval_logs: defineTable({
+    log_id: v.string(),
+    request_id: v.string(),
+    action: approvalAction,
+    actor: v.string(),
+    approved_qty: v.number(),
+    created_at: v.number(),
+  })
+    .index("by_log_id", ["log_id"])
+    .index("by_request", ["request_id"])
+    .index("by_created_at", ["created_at"]),
 
   suppliers: defineTable({
     supplier_id: v.string(),

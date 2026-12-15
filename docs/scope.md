@@ -75,7 +75,7 @@ SPEC 第 2 節的 `EI`、`SS`、`ROP`、`M`、`ROQ`、健康狀態、覆蓋天�
 
 ## Convex 函數
 
-SPEC 第 4 節的輸入同結果照該節。畫面用 `useQuery` / `useMutation` 呼叫下面的函數。一次改到庫存的操作放在同一個 mutation。批准改狀態為 `approved`，中央倉現存量不變，批准數量必須是 1 至申請量的整數。拒絕只限待審，不改庫存。發出先扣中央倉現貨。點收先入站點實倉並寫 `transfer`。有傳 `inter_kiosk_transfer` 先扣來源站、加目的站，並寫 `kiosk_to_kiosk`。
+SPEC 第 4 節的輸入同結果照該節。畫面用 `useQuery` / `useMutation` 呼叫下面的函數。一次改到庫存的操作放在同一個 mutation。批准改狀態為 `approved`，中央倉現存量不變，批准數量必須是 1 至申請量的整數，並寫一筆批核紀錄。拒絕只限待審，不改庫存，同樣寫紀錄。出貨先扣中央倉現貨，狀態改 `shipped`。途中不改庫存，狀態改 `in_transit`。站點收貨先入站點實倉並寫 `transfer`，狀態改 `received`。出貨、途中、站點收貨都寫批核紀錄。有傳 `inter_kiosk_transfer` 先扣來源站、加目的站，並寫 `kiosk_to_kiosk`。
 
 | 函數 | 做完先算過 |
 | --- | --- |
@@ -85,12 +85,15 @@ SPEC 第 4 節的輸入同結果照該節。畫面用 `useQuery` / `useMutation`
 | `requests.create` | 站點申請。突發判斷跟 SPEC |
 | `dispatch.surgeAlerts` | 待審突發、建議首批、差額 |
 | `dispatch.routineAlerts` | 待審而非突發的申請。建議數量等於申請量 |
-| `dispatch.approve` | 批准。數量是 1 至申請量的整數。中央倉現存量不變 |
-| `dispatch.reject` | 只拒絕待審。不改庫存，不填原因 |
-| `dispatch.outbound` | 已批核、尚未發出的申請 |
-| `dispatch.ship` | 目的站仍然啟用，而且中央倉現貨足夠，才一次過發出全部批准量。中央倉現貨減少，狀態改 `dispatched`，記下發出時間。不加站點實倉，不加採購在途，不寫流水。實質可用存量不變 |
-| `dispatch.inbound` | 所選站已發出、尚未點收的紀錄 |
-| `dispatch.receive` | 登入者點收所選啟用站的一筆發出。站點實倉增加，寫一筆 `transfer`，記下收到時間。不再扣中央倉。狀態維持 `dispatched` |
+| `dispatch.approve` | 批准。數量是 1 至申請量的整數。中央倉現存量不變。寫批核紀錄 |
+| `dispatch.reject` | 只拒絕待審。不改庫存，不填原因。寫批核紀錄 |
+| `dispatch.outbound` | 已批核、尚未出貨的申請 |
+| `dispatch.ship` | 目的站仍然啟用，而且中央倉現貨足夠，才一次過出貨全部批准量。中央倉現貨減少，狀態改 `shipped`，記下出貨時間，寫批核紀錄。不加站點實倉，不加採購在途，不寫庫存流水。實質可用存量不變 |
+| `dispatch.markInTransit` | 只有 `shipped` 可以改 `in_transit`。不改庫存。寫批核紀錄 |
+| `dispatch.inbound` | 所選站狀態為 `in_transit`、尚未收貨的紀錄 |
+| `dispatch.receive` | 登入者為所選啟用站收一筆途中貨。站點實倉增加，寫一筆 `transfer`，狀態改 `received`，記下收到時間，寫批核紀錄。不再扣中央倉 |
+| `dispatch.requestBoard` | 全部申請同而家狀態 |
+| `dispatch.approvalLog` | 批核紀錄，新的在前 |
 | `purchaseOrders.list` / `purchaseOrders.create` | 列表；開草稿。同一零件已有 `draft`、`sent`、`partial` 就拒絕。供應商取該分類 `supplier_id` 字母序第一個（standard → `SUP-A`，special_order → `SUP-EU`）。單價取首選報價，沒有首選就 0。數量可傳 `ordered_qty`，省略就用 `ROQ` |
 | `purchaseOrders.updateQty` | 只有草稿可以改 `ordered_qty` |
 | `purchaseOrders.send` | 草稿改 `sent`，中央倉在途加上訂購量 |
@@ -105,7 +108,7 @@ SPEC 第 4 節的輸入同結果照該節。畫面用 `useQuery` / `useMutation`
 站點三步打去：
 
 - 維修核銷：`inventory.transact`，`repair_consumed`，由 `KIOSK-ST01` 到 `REPAIRED_BIKE`，減本站實倉
-- 到貨點收：`dispatch.receive`，只確認該站已發出、尚未入帳的申請。站點可以停用；重新啟用後，未點收的紀錄會再出現
+- 到貨點收：`dispatch.receive`，只確認該站途中、尚未入帳的申請。站點可以停用；重新啟用後，途中未收的紀錄會再出現
 - 申請補貨：`requests.create`，`kiosk_daily_avg` 用該零件的全網日需求
 
 ## 驗收

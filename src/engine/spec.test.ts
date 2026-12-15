@@ -492,9 +492,11 @@ describe("committed requests", () => {
     expect(effectiveInventory(40, 0, committed)).toBe(28);
   });
 
-  it("a dispatched request does not reduce EI", () => {
+  it("shipped, in-transit, received, and rejected requests do not reduce EI", () => {
     const committed = committedQuantity([
-      { status: "dispatched", requestedQty: 8, approvedQty: 8 },
+      { status: "shipped", requestedQty: 8, approvedQty: 8 },
+      { status: "in_transit", requestedQty: 3, approvedQty: 3 },
+      { status: "received", requestedQty: 2, approvedQty: 2 },
       { status: "rejected", requestedQty: 4, approvedQty: 4 },
     ]);
     expect(committed).toBe(0);
