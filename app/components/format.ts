@@ -39,6 +39,37 @@ export function formatCount(value: number | undefined): string {
   return String(value);
 }
 
+export function requestStatusLabel(status: string): string {
+  if (status === "pending") return "待審";
+  if (status === "approved") return "已批核";
+  if (status === "shipped") return "出貨";
+  if (status === "in_transit") return "途中";
+  if (status === "received") return "站點收貨";
+  if (status === "rejected") return "已拒絕";
+  return status;
+}
+
+export function approvalActionLabel(action: string): string {
+  if (action === "approved") return "批准";
+  if (action === "rejected") return "拒絕";
+  if (action === "shipped") return "出貨";
+  if (action === "in_transit") return "途中";
+  if (action === "received") return "站點收貨";
+  return action;
+}
+
+export function formatHongKongDateTime(timestamp: number): string {
+  return new Intl.DateTimeFormat("zh-HK", {
+    timeZone: "Asia/Hong_Kong",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(timestamp);
+}
+
 export function hongKongDateLabel(now = new Date()): string {
   const day = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Hong_Kong",

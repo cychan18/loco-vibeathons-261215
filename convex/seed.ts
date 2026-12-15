@@ -489,6 +489,7 @@ const TABLES = [
   "inventory",
   "inventory_transactions",
   "kiosk_requests",
+  "approval_logs",
   "suppliers",
   "part_suppliers",
   "purchase_orders",

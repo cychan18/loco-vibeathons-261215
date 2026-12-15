@@ -8,7 +8,14 @@ import { roundHalfUp, roundUp } from "./round";
 
 export type HealthStatus = "CRITICAL_RISK" | "WARNING_REORDER" | "HEALTHY";
 
-export type RequestStatus = "pending" | "approved" | "dispatched" | "rejected";
+export type RequestStatus =
+  | "pending"
+  | "approved"
+  | "shipped"
+  | "in_transit"
+  | "received"
+  | "rejected"
+  | "dispatched";
 
 export type CommitRequest = {
   status: RequestStatus;
@@ -42,7 +49,7 @@ export function targetMaxStock(
   return roundUp(dailyDemand * params.TARGET_DAYS + safetyStockQty);
 }
 
-/** Pending commits requested_qty. Approved commits approved_qty. Dispatched and rejected commit nothing. */
+/** Pending commits requested_qty. Approved commits approved_qty. Shipped, in transit, received, rejected, and legacy dispatched commit nothing. */
 export function committedQuantity(requests: readonly CommitRequest[]): number {
   let total = 0;
   for (const request of requests) {

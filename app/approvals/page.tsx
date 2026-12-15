@@ -5,8 +5,21 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useAuth } from "../components/auth";
 import { Icon } from "../components/Icon";
-import { chineseMutationError } from "../components/format";
-import type { KioskStockRow, OutboundRow, SurgeAlert, TransferSuggestion } from "../components/types";
+import {
+  approvalActionLabel,
+  chineseMutationError,
+  formatHongKongDateTime,
+  requestStatusLabel,
+} from "../components/format";
+import type {
+  ApprovalLogRow,
+  KioskStockRow,
+  MovementRow,
+  OutboundRow,
+  RequestBoardRow,
+  SurgeAlert,
+  TransferSuggestion,
+} from "../components/types";
 
 const FEATURED_REQUEST = "REQ-20261202-005";
 
@@ -54,6 +67,9 @@ export default function ApprovalsPage() {
   const surge = useQuery(api.dispatch.surgeAlerts, token ? { token } : "skip");
   const routine = useQuery(api.dispatch.routineAlerts, token ? { token } : "skip");
   const outbound = useQuery(api.dispatch.outbound, token ? { token } : "skip");
+  const movement = useQuery(api.dispatch.movement, token ? { token } : "skip");
+  const board = useQuery(api.dispatch.requestBoard, token ? { token } : "skip");
+  const approvalLog = useQuery(api.dispatch.approvalLog, token ? { token } : "skip");
   const kioskStock = useQuery(api.inventory.kioskStock, token ? { token } : "skip");
   const alerts = surge?.alerts;
   const routineAlerts = routine?.alerts;
@@ -71,7 +87,7 @@ export default function ApprovalsPage() {
       <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 md:p-5">
         <h1 className="text-headline-lg font-bold text-on-surface">申請批核</h1>
         <p className="mt-1 text-body-md text-on-surface-variant">
-          待審申請可以批准或拒絕。批准不會減少中央倉。已批核的申請在下面一次過發出。
+          待審申請可以批准或拒絕。批准不會減少中央倉。已批核的申請先出貨，再標為途中，站點先收貨。每次動作都寫入批核紀錄。
         </p>
       </section>
 
@@ -128,13 +144,13 @@ export default function ApprovalsPage() {
             <h2 className="text-headline-sm font-semibold text-on-surface">已批核待出貨</h2>
           </div>
           <span className="inline-flex items-center rounded-full bg-surface-container-high px-2.5 py-0.5 text-label-md tabular-nums text-on-surface">
-            {outbound === undefined ? "載入中" : `${outbound.length} 筆待發出`}
+            {outbound === undefined ? "載入中" : `${outbound.length} 筆待出貨`}
           </span>
         </div>
         {outbound === undefined ? (
           <p className="px-5 py-12 text-body-md text-on-surface-variant">正在載入已批核申請。</p>
         ) : outbound.length === 0 ? (
-          <p className="px-5 py-12 text-body-md text-on-surface-variant">目前沒有已批核、尚未發出的申請。</p>
+          <p className="px-5 py-12 text-body-md text-on-surface-variant">目前沒有已批核、尚未出貨的申請。</p>
         ) : (
           <div className="divide-y divide-outline-variant">
             {outbound.map((row) => (
@@ -143,6 +159,23 @@ export default function ApprovalsPage() {
           </div>
         )}
       </section>
+
+      <MovementSection
+        title="已出貨"
+        icon="package_2"
+        empty="目前沒有已出貨、尚未在途的申請。"
+        loading="正在載入已出貨申請。"
+        rows={movement?.filter((row) => row.status === "shipped")}
+      />
+      <MovementSection
+        title="途中"
+        icon="local_shipping"
+        empty="目前沒有途中的申請。"
+        loading="正在載入途中申請。"
+        rows={movement?.filter((row) => row.status === "in_transit")}
+      />
+      <RequestBoard rows={board} />
+      <ApprovalLog rows={approvalLog} />
     </main>
   );
 }
@@ -527,9 +560,9 @@ function OutboundCard({ row }: { row: OutboundRow }) {
     setPending(true);
     try {
       await ship({ token, request_id: row.request_id });
-      setDone("已發出。中央倉現貨已減少，站點要點收後先入實倉。");
+      setDone("已出貨。中央倉現貨已減少。標記途中之後，站點先可以收貨。");
     } catch (caught) {
-      setError(chineseMutationError(caught, "發出失敗，請再試一次。"));
+      setError(chineseMutationError(caught, "出貨失敗，請再試一次。"));
     } finally {
       setPending(false);
     }
@@ -551,9 +584,9 @@ function OutboundCard({ row }: { row: OutboundRow }) {
         {row.requested_qty}）。中央倉現貨{" "}
         <span className="font-semibold tabular-nums text-on-surface">{row.central_physical}</span> 件。
       </p>
-      {short ? <p className="text-body-sm text-error">中央倉現貨不足，補貨後才可以發出。</p> : null}
+      {short ? <p className="text-body-sm text-error">中央倉現貨不足，補貨後才可以出貨。</p> : null}
       {!row.kiosk_active ? (
-        <p className="text-body-sm text-error">目的站未啟用。重新啟用之後可以發出。</p>
+        <p className="text-body-sm text-error">目的站未啟用。重新啟用之後可以出貨。</p>
       ) : null}
       <button
         type="button"
@@ -561,10 +594,208 @@ function OutboundCard({ row }: { row: OutboundRow }) {
         onClick={() => void submitShip()}
         className="h-9 rounded-lg bg-primary-container px-4 text-label-lg text-on-primary hover:bg-secondary disabled:opacity-60"
       >
-        {pending ? "發出中…" : "發出"}
+        {pending ? "出貨中…" : "出貨"}
       </button>
       {error ? <p className="text-body-sm text-error">{error}</p> : null}
       {done ? <p className="text-body-sm text-on-tertiary-fixed-variant">{done}</p> : null}
     </article>
+  );
+}
+
+function MovementSection({
+  title,
+  icon,
+  empty,
+  loading,
+  rows,
+}: {
+  title: string;
+  icon: string;
+  empty: string;
+  loading: string;
+  rows: MovementRow[] | undefined;
+}) {
+  return (
+    <section className="overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest">
+      <div className="flex items-center justify-between border-b border-outline-variant bg-surface-container-low px-4 py-3.5 md:px-5">
+        <div className="flex items-center gap-2">
+          <Icon name={icon} className="text-primary" />
+          <h2 className="text-headline-sm font-semibold text-on-surface">{title}</h2>
+        </div>
+        <span className="inline-flex items-center rounded-full bg-surface-container-high px-2.5 py-0.5 text-label-md tabular-nums text-on-surface">
+          {rows === undefined ? "載入中" : `${rows.length} 筆`}
+        </span>
+      </div>
+      {rows === undefined ? (
+        <p className="px-5 py-12 text-body-md text-on-surface-variant">{loading}</p>
+      ) : rows.length === 0 ? (
+        <p className="px-5 py-12 text-body-md text-on-surface-variant">{empty}</p>
+      ) : (
+        <div className="divide-y divide-outline-variant">
+          {rows.map((row) => (
+            <MovementCard key={row.request_id} row={row} />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function MovementCard({ row }: { row: MovementRow }) {
+  const { token } = useAuth();
+  const markInTransit = useMutation(api.dispatch.markInTransit);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+  const shipped = row.status === "shipped";
+
+  async function submitTransit() {
+    setError(null);
+    setDone(null);
+    if (!token) return;
+    setPending(true);
+    try {
+      await markInTransit({ token, request_id: row.request_id });
+      setDone("已標為途中。站點可以收貨，中央倉同站點現貨都未再改。");
+    } catch (caught) {
+      setError(chineseMutationError(caught, "標記途中失敗，請再試一次。"));
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <article className="space-y-3 p-4 md:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="font-mono text-title-md font-bold tracking-tight text-primary">{row.request_id}</span>
+        <span className="text-label-md text-on-surface-variant">{requestStatusLabel(row.status)}</span>
+      </div>
+      <p className="text-body-md font-medium text-on-surface">
+        {row.kiosk_name} · <span className="font-mono text-primary">{row.part_id}</span> {row.part_name}
+      </p>
+      <p className="text-body-sm text-on-surface-variant">
+        批准 <span className="font-semibold tabular-nums text-on-surface">{row.approved_qty}</span> 件（申請{" "}
+        {row.requested_qty}）。
+        {shipped ? " 中央倉已扣這批，尚未在途。" : " 這批在途，站點收貨後先入實倉。"}
+      </p>
+      {shipped ? (
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => void submitTransit()}
+          className="h-9 rounded-lg bg-primary-container px-4 text-label-lg text-on-primary hover:bg-secondary disabled:opacity-60"
+        >
+          {pending ? "標記中…" : "標記途中"}
+        </button>
+      ) : null}
+      {error ? <p className="text-body-sm text-error">{error}</p> : null}
+      {done ? <p className="text-body-sm text-on-tertiary-fixed-variant">{done}</p> : null}
+    </article>
+  );
+}
+
+function RequestBoard({ rows }: { rows: RequestBoardRow[] | undefined }) {
+  return (
+    <section className="overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest">
+      <div className="flex items-center justify-between border-b border-outline-variant bg-surface-container-low px-4 py-3.5 md:px-5">
+        <div className="flex items-center gap-2">
+          <Icon name="table" className="text-primary" />
+          <h2 className="text-headline-sm font-semibold text-on-surface">申請一覽</h2>
+        </div>
+        <span className="inline-flex items-center rounded-full bg-surface-container-high px-2.5 py-0.5 text-label-md tabular-nums text-on-surface">
+          {rows === undefined ? "載入中" : `${rows.length} 筆`}
+        </span>
+      </div>
+      {rows === undefined ? (
+        <p className="px-5 py-12 text-body-md text-on-surface-variant">正在載入申請。</p>
+      ) : rows.length === 0 ? (
+        <p className="px-5 py-12 text-body-md text-on-surface-variant">目前沒有申請。</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left">
+            <thead>
+              <tr className="border-b border-outline-variant bg-surface-container-low">
+                <th className="px-4 py-2 text-label-md font-medium text-on-surface-variant">申請</th>
+                <th className="px-4 py-2 text-label-md font-medium text-on-surface-variant">站點</th>
+                <th className="px-4 py-2 text-label-md font-medium text-on-surface-variant">零件</th>
+                <th className="px-4 py-2 text-right text-label-md font-medium text-on-surface-variant">申請量</th>
+                <th className="px-4 py-2 text-right text-label-md font-medium text-on-surface-variant">批准量</th>
+                <th className="px-4 py-2 text-label-md font-medium text-on-surface-variant">狀態</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-outline-variant text-body-sm">
+              {rows.map((row) => (
+                <tr key={row.request_id}>
+                  <td className="px-4 py-2 font-mono font-semibold text-primary">{row.request_id}</td>
+                  <td className="px-4 py-2 text-on-surface">
+                    {row.kiosk_id} {row.kiosk_name}
+                  </td>
+                  <td className="px-4 py-2 text-on-surface">
+                    <span className="font-mono text-primary">{row.part_id}</span> {row.part_name}
+                  </td>
+                  <td className="px-4 py-2 text-right tabular-nums text-on-surface">{row.requested_qty}</td>
+                  <td className="px-4 py-2 text-right tabular-nums text-on-surface">{row.approved_qty}</td>
+                  <td className="px-4 py-2 text-on-surface">{requestStatusLabel(row.status)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function ApprovalLog({ rows }: { rows: ApprovalLogRow[] | undefined }) {
+  return (
+    <section className="overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest">
+      <div className="flex items-center justify-between border-b border-outline-variant bg-surface-container-low px-4 py-3.5 md:px-5">
+        <div className="flex items-center gap-2">
+          <Icon name="history" className="text-primary" />
+          <h2 className="text-headline-sm font-semibold text-on-surface">批核紀錄</h2>
+        </div>
+        <span className="inline-flex items-center rounded-full bg-surface-container-high px-2.5 py-0.5 text-label-md tabular-nums text-on-surface">
+          {rows === undefined ? "載入中" : `${rows.length} 筆`}
+        </span>
+      </div>
+      {rows === undefined ? (
+        <p className="px-5 py-12 text-body-md text-on-surface-variant">正在載入批核紀錄。</p>
+      ) : rows.length === 0 ? (
+        <p className="px-5 py-12 text-body-md text-on-surface-variant">未有批核紀錄。批准、拒絕、出貨、途中或站點收貨之後會寫在這裡。</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left">
+            <thead>
+              <tr className="border-b border-outline-variant bg-surface-container-low">
+                <th className="px-4 py-2 text-label-md font-medium text-on-surface-variant">時間</th>
+                <th className="px-4 py-2 text-label-md font-medium text-on-surface-variant">申請</th>
+                <th className="px-4 py-2 text-label-md font-medium text-on-surface-variant">站點</th>
+                <th className="px-4 py-2 text-label-md font-medium text-on-surface-variant">零件</th>
+                <th className="px-4 py-2 text-label-md font-medium text-on-surface-variant">動作</th>
+                <th className="px-4 py-2 text-right text-label-md font-medium text-on-surface-variant">數量</th>
+                <th className="px-4 py-2 text-label-md font-medium text-on-surface-variant">經手</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-outline-variant text-body-sm">
+              {rows.map((row) => (
+                <tr key={row.log_id}>
+                  <td className="whitespace-nowrap px-4 py-2 tabular-nums text-on-surface-variant">
+                    {formatHongKongDateTime(row.created_at)}
+                  </td>
+                  <td className="px-4 py-2 font-mono font-semibold text-primary">{row.request_id}</td>
+                  <td className="px-4 py-2 text-on-surface">{row.kiosk_name}</td>
+                  <td className="px-4 py-2 text-on-surface">
+                    <span className="font-mono text-primary">{row.part_id}</span> {row.part_name}
+                  </td>
+                  <td className="px-4 py-2 text-on-surface">{approvalActionLabel(row.action)}</td>
+                  <td className="px-4 py-2 text-right tabular-nums text-on-surface">{row.approved_qty}</td>
+                  <td className="px-4 py-2 text-on-surface">{row.actor}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
   );
 }

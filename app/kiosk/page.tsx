@@ -83,12 +83,12 @@ export default function KioskPage() {
   const kioskName = selectedKiosk?.name ?? "未選擇站點";
   const liveQty = selected ? kioskQty(kioskStock, kioskId, selected.part_id) : null;
   const hint = !kioskId
-    ? "請先選擇站點。維修核銷減本站；到貨點收確認已發出的申請。"
+    ? "請先選擇站點。維修核銷減本站；到貨點收確認途中的申請。"
     : !selected
-      ? `${kioskName}。維修核銷減本站；到貨點收確認已發出的申請。`
+      ? `${kioskName}。維修核銷減本站；到貨點收確認途中的申請。`
       : liveQty === null
-        ? `${kioskName}實倉 … 件。維修核銷減本站；到貨點收確認已發出的申請。`
-        : `${kioskName}實倉 ${liveQty} 件。維修核銷減本站；到貨點收確認已發出的申請。`;
+        ? `${kioskName}實倉 … 件。維修核銷減本站；到貨點收確認途中的申請。`
+        : `${kioskName}實倉 ${liveQty} 件。維修核銷減本站；到貨點收確認途中的申請。`;
   const step = action === "receive" ? 3 : !selected ? 1 : !action ? 2 : 3;
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -165,9 +165,9 @@ export default function KioskPage() {
     try {
       await receiveShipment({ token, request_id: requestId, kiosk_id: kioskId });
       const label = row ? `${row.part_id} ${row.qty} 件` : requestId;
-      setDone(`已點收：${label}。${kioskName}實倉會增加。`);
+      setDone(`已收貨：${label}。${kioskName}實倉會增加。`);
     } catch (caught) {
-      setError(chineseMutationError(caught, "點收失敗，請再試一次。"));
+      setError(chineseMutationError(caught, "收貨失敗，請再試一次。"));
     } finally {
       setPending(false);
     }
@@ -191,7 +191,7 @@ export default function KioskPage() {
       <section aria-label="登記步驟" className="grid grid-cols-3 gap-2 rounded-xl border border-outline-variant bg-surface-container-lowest p-2">
         <StepMark n={1} label="選零件" active={action !== "receive" && step === 1} done={action !== "receive" && step > 1} />
         <StepMark n={2} label="選動作" active={action !== "receive" && step === 2} done={action === "receive" || step > 2} />
-        <StepMark n={3} label={action === "receive" ? "確認點收" : "輸入數量"} active={step === 3} done={false} />
+        <StepMark n={3} label={action === "receive" ? "站點收貨" : "輸入數量"} active={step === 3} done={false} />
       </section>
 
       <section className="space-y-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
@@ -296,14 +296,14 @@ export default function KioskPage() {
           </p>
         ) : null}
         {action === "receive" ? (
-          <p className="text-body-sm text-on-surface-variant">到貨點收只確認這個站已發出、尚未入帳的申請。</p>
+          <p className="text-body-sm text-on-surface-variant">到貨點收只確認這個站途中、尚未入帳的申請。</p>
         ) : null}
       </section>
 
       <section className="space-y-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
         <div className="flex items-center justify-between">
           <h2 className="text-headline-sm font-semibold text-on-surface">
-            {action === "receive" ? "確認點收" : "輸入數量"}
+            {action === "receive" ? "站點收貨" : "輸入數量"}
           </h2>
           <span className="text-label-sm text-on-surface-variant">步驟 3 / 3</span>
         </div>
@@ -376,9 +376,9 @@ function ReceiptList({
       {!kioskId ? (
         <p className="text-body-sm text-on-surface-variant">請先選擇站點。</p>
       ) : rows === undefined ? (
-        <p className="text-body-sm text-on-surface-variant">正在載入待點收紀錄。</p>
+        <p className="text-body-sm text-on-surface-variant">正在載入途中紀錄。</p>
       ) : rows.length === 0 ? (
-        <p className="text-body-sm text-on-surface-variant">{kioskName}沒有待點收的發出紀錄。</p>
+        <p className="text-body-sm text-on-surface-variant">{kioskName}沒有途中、尚未收貨的紀錄。</p>
       ) : (
         <ul className="space-y-2">
           {rows.map((row) => (
@@ -399,7 +399,7 @@ function ReceiptList({
                 onClick={() => onReceive(row.request_id)}
                 className="h-9 shrink-0 rounded-lg bg-primary-container px-3 text-label-lg text-on-primary hover:bg-secondary disabled:opacity-60"
               >
-                點收
+                收貨
               </button>
             </li>
           ))}

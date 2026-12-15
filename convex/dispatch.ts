@@ -3,7 +3,13 @@ import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
 import { v } from "convex/values";
 import { locationStatus } from "../src/access/rules";
-import { approvedQtyError, receiveBlock, rejectBlock, shipBlock } from "../src/fulfillment/shipment";
+import {
+  approvedQtyError,
+  receiveBlock,
+  rejectBlock,
+  shipBlock,
+  transitBlock,
+} from "../src/fulfillment/shipment";
 import { requireUser } from "./guard";
 import {
   fairShareFloor,
@@ -28,6 +34,39 @@ async function uniqueTxId(ctx: MutationCtx): Promise<string> {
     if (!existing) return txId;
   }
   throw new Error("無法產生唯一 tx_id");
+}
+
+async function uniqueLogId(ctx: MutationCtx, now: number): Promise<string> {
+  for (let suffix = 0; suffix < 1000; suffix += 1) {
+    const logId = suffix === 0 ? `LOG-${now}` : `LOG-${now}-${suffix}`;
+    const existing = await ctx.db
+      .query("approval_logs")
+      .withIndex("by_log_id", (q) => q.eq("log_id", logId))
+      .unique();
+    if (!existing) return logId;
+  }
+  throw new Error("無法產生唯一批核紀錄");
+}
+
+async function writeApprovalLog(
+  ctx: MutationCtx,
+  input: {
+    requestId: string;
+    action: "approved" | "rejected" | "shipped" | "in_transit" | "received";
+    actor: string;
+    approvedQty: number;
+    now: number;
+  },
+) {
+  const logId = await uniqueLogId(ctx, input.now);
+  await ctx.db.insert("approval_logs", {
+    log_id: logId,
+    request_id: input.requestId,
+    action: input.action,
+    actor: input.actor,
+    approved_qty: input.approvedQty,
+    created_at: input.now,
+  });
 }
 
 async function moveKioskStock(
@@ -274,9 +313,17 @@ export const approve = mutation({
       );
     }
 
+    const now = Date.now();
     await ctx.db.patch(request._id, {
       status: "approved",
       approved_qty: args.approved_qty,
+    });
+    await writeApprovalLog(ctx, {
+      requestId: request.request_id,
+      action: "approved",
+      actor: user.display_name,
+      approvedQty: args.approved_qty,
+      now,
     });
 
     return { request_id: request.request_id };
@@ -327,11 +374,19 @@ async function addKioskStock(ctx: MutationCtx, locationId: string, partId: strin
 export const reject = mutation({
   args: { token: v.string(), request_id: v.string() },
   handler: async (ctx, args) => {
-    await requireUser(ctx, args.token, ["admin", "dispatcher"]);
+    const user = await requireUser(ctx, args.token, ["admin", "dispatcher"]);
     const request = await findRequest(ctx, args.request_id);
     const block = rejectBlock(request.status);
     if (block) throw new Error(block);
+    const now = Date.now();
     await ctx.db.patch(request._id, { status: "rejected" });
+    await writeApprovalLog(ctx, {
+      requestId: request.request_id,
+      action: "rejected",
+      actor: user.display_name,
+      approvedQty: 0,
+      now,
+    });
     return { request_id: request.request_id };
   },
 });
@@ -380,7 +435,7 @@ export const outbound = query({
 export const ship = mutation({
   args: { token: v.string(), request_id: v.string() },
   handler: async (ctx, args) => {
-    await requireUser(ctx, args.token, ["admin", "dispatcher"]);
+    const user = await requireUser(ctx, args.token, ["admin", "dispatcher"]);
     const request = await findRequest(ctx, args.request_id);
     const kiosk = await repairKiosk(ctx, request.kiosk_id);
     const central = await ctx.db
@@ -405,8 +460,35 @@ export const ship = mutation({
       updated_at: now,
     });
     await ctx.db.patch(request._id, {
-      status: "dispatched",
+      status: "shipped",
       shipped_at: now,
+    });
+    await writeApprovalLog(ctx, {
+      requestId: request.request_id,
+      action: "shipped",
+      actor: user.display_name,
+      approvedQty: request.approved_qty,
+      now,
+    });
+    return { request_id: request.request_id };
+  },
+});
+
+export const markInTransit = mutation({
+  args: { token: v.string(), request_id: v.string() },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx, args.token, ["admin", "dispatcher"]);
+    const request = await findRequest(ctx, args.request_id);
+    const block = transitBlock(request.status);
+    if (block) throw new Error(block);
+    const now = Date.now();
+    await ctx.db.patch(request._id, { status: "in_transit" });
+    await writeApprovalLog(ctx, {
+      requestId: request.request_id,
+      action: "in_transit",
+      actor: user.display_name,
+      approvedQty: request.approved_qty,
+      now,
     });
     return { request_id: request.request_id };
   },
@@ -429,7 +511,7 @@ export const inbound = query({
       .withIndex("by_kiosk", (q) => q.eq("kiosk_id", args.kiosk_id))
       .collect();
     const open = requests
-      .filter((request) => request.status === "dispatched" && request.received_at === undefined)
+      .filter((request) => request.status === "in_transit" && request.received_at === undefined)
       .sort((a, b) => a.request_id.localeCompare(b.request_id));
 
     const parts = await ctx.db.query("parts").collect();
@@ -469,10 +551,92 @@ export const receive = mutation({
       tx_type: "transfer",
       qty: request.approved_qty,
       staff_id: user.username,
-      notes: `點收申請 ${request.request_id}`,
+      notes: `站點收貨 ${request.request_id}`,
       created_at: now,
     });
-    await ctx.db.patch(request._id, { received_at: now });
+    await ctx.db.patch(request._id, { status: "received", received_at: now });
+    await writeApprovalLog(ctx, {
+      requestId: request.request_id,
+      action: "received",
+      actor: user.display_name,
+      approvedQty: request.approved_qty,
+      now,
+    });
     return { request_id: request.request_id, tx_id: txId };
+  },
+});
+
+async function namedRequests(ctx: QueryCtx, requests: Doc<"kiosk_requests">[]) {
+  const locations = await ctx.db.query("locations").collect();
+  const locationById = new Map(locations.map((location) => [location.location_id, location]));
+  const parts = await ctx.db.query("parts").collect();
+  const partById = new Map(parts.map((part) => [part.part_id, part]));
+  return requests.map((request) => {
+    const kiosk = locationById.get(request.kiosk_id);
+    const part = partById.get(request.part_id);
+    return {
+      request_id: request.request_id,
+      kiosk_id: request.kiosk_id,
+      kiosk_name: kiosk?.name ?? request.kiosk_id,
+      part_id: request.part_id,
+      part_name: part?.name ?? request.part_id,
+      requested_qty: request.requested_qty,
+      approved_qty: request.approved_qty,
+      status: request.status,
+      created_at: request.created_at,
+    };
+  });
+}
+
+export const movement = query({
+  args: { token: v.string() },
+  handler: async (ctx, args) => {
+    await requireUser(ctx, args.token, ["admin", "dispatcher"]);
+    const requests = await ctx.db.query("kiosk_requests").collect();
+    const moving = requests
+      .filter((request) => request.status === "shipped" || request.status === "in_transit")
+      .sort((a, b) => a.request_id.localeCompare(b.request_id));
+    return namedRequests(ctx, moving);
+  },
+});
+
+export const requestBoard = query({
+  args: { token: v.string() },
+  handler: async (ctx, args) => {
+    await requireUser(ctx, args.token, ["admin", "dispatcher"]);
+    const requests = await ctx.db.query("kiosk_requests").collect();
+    requests.sort((a, b) => a.request_id.localeCompare(b.request_id));
+    return namedRequests(ctx, requests);
+  },
+});
+
+export const approvalLog = query({
+  args: { token: v.string() },
+  handler: async (ctx, args) => {
+    await requireUser(ctx, args.token, ["admin", "dispatcher"]);
+    const logs = await ctx.db.query("approval_logs").collect();
+    logs.sort((a, b) => b.created_at - a.created_at || b.log_id.localeCompare(a.log_id));
+    const requests = await ctx.db.query("kiosk_requests").collect();
+    const requestById = new Map(requests.map((request) => [request.request_id, request]));
+    const locations = await ctx.db.query("locations").collect();
+    const locationById = new Map(locations.map((location) => [location.location_id, location]));
+    const parts = await ctx.db.query("parts").collect();
+    const partById = new Map(parts.map((part) => [part.part_id, part]));
+    return logs.map((log) => {
+      const request = requestById.get(log.request_id);
+      const kiosk = request ? locationById.get(request.kiosk_id) : undefined;
+      const part = request ? partById.get(request.part_id) : undefined;
+      return {
+        log_id: log.log_id,
+        request_id: log.request_id,
+        action: log.action,
+        actor: log.actor,
+        approved_qty: log.approved_qty,
+        created_at: log.created_at,
+        kiosk_name: kiosk?.name ?? request?.kiosk_id ?? "—",
+        part_id: request?.part_id ?? "—",
+        part_name: part?.name ?? request?.part_id ?? "—",
+      };
+    });
   },
 });

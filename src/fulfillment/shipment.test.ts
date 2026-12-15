@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { committedQuantity, effectiveInventory } from "../engine";
-import { approvedQtyError, receiveBlock, rejectBlock, shipBlock } from "./shipment";
+import { approvedQtyError, receiveBlock, rejectBlock, shipBlock, transitBlock } from "./shipment";
 
 describe("approved quantity", () => {
   it("accepts an integer from 1 through the requested quantity", () => {
@@ -19,7 +19,9 @@ describe("reject", () => {
   it("allows only a pending request", () => {
     expect(rejectBlock("pending")).toBeNull();
     expect(rejectBlock("approved")).toMatch(/待審/);
-    expect(rejectBlock("dispatched")).toMatch(/待審/);
+    expect(rejectBlock("shipped")).toMatch(/待審/);
+    expect(rejectBlock("in_transit")).toMatch(/待審/);
+    expect(rejectBlock("received")).toMatch(/待審/);
     expect(rejectBlock("rejected")).toMatch(/待審/);
   });
 });
@@ -53,29 +55,38 @@ describe("ship", () => {
     const after = effectiveInventory(
       38,
       0,
-      committedQuantity([{ status: "dispatched", requestedQty: 15, approvedQty: 2 }]),
+      committedQuantity([{ status: "shipped", requestedQty: 15, approvedQty: 2 }]),
     );
     expect(before).toBe(38);
     expect(after).toBe(before);
   });
 });
 
+describe("in transit", () => {
+  it("allows only a shipped request", () => {
+    expect(transitBlock("shipped")).toBeNull();
+    expect(transitBlock("approved")).toMatch(/已出貨/);
+    expect(transitBlock("in_transit")).toMatch(/已出貨/);
+  });
+});
+
 describe("receive", () => {
   const open = {
-    status: "dispatched" as const,
+    status: "in_transit" as const,
     received: false,
     kioskMatches: true,
     kioskActive: true,
   };
 
-  it("accepts an unreceived shipment for the selected active kiosk", () => {
+  it("accepts an in-transit shipment for the selected active kiosk", () => {
     expect(receiveBlock(open)).toBeNull();
   });
 
-  it("blocks the wrong kiosk, an inactive kiosk, and a second receipt", () => {
+  it("blocks a skip from shipped, the wrong kiosk, an inactive kiosk, and a second receipt", () => {
+    expect(receiveBlock({ ...open, status: "shipped" })).toMatch(/途中/);
     expect(receiveBlock({ ...open, kioskMatches: false })).toMatch(/所選站點/);
     expect(receiveBlock({ ...open, kioskActive: false })).toMatch(/未啟用/);
-    expect(receiveBlock({ ...open, received: true })).toMatch(/已經點收/);
-    expect(receiveBlock({ ...open, status: "approved" })).toMatch(/已發出/);
+    expect(receiveBlock({ ...open, received: true })).toMatch(/已經收貨/);
+    expect(receiveBlock({ ...open, status: "approved" })).toMatch(/途中/);
   });
 });
