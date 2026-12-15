@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>單車零件調度 — 採購報表</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+TC:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-tint": "#3755c3",
+            "primary-fixed-dim": "#b8c4ff",
+            "on-secondary": "#ffffff",
+            "secondary-fixed": "#dbe1ff",
+            "secondary-container": "#316bf3",
+            "primary-container": "#1e40af",
+            "surface-variant": "#d3e4fe",
+            "on-primary-fixed-variant": "#173bab",
+            "error-container": "#ffdad6",
+            "outline-variant": "#c4c5d5",
+            "surface-container": "#e5eeff",
+            "on-tertiary-container": "#5bcf9e",
+            "inverse-primary": "#b8c4ff",
+            "surface-dim": "#cbdbf5",
+            "error": "#ba1a1a",
+            "on-secondary-fixed": "#00174b",
+            "outline": "#757684",
+            "tertiary-fixed-dim": "#68dba9",
+            "surface-container-low": "#eff4ff",
+            "tertiary": "#003d28",
+            "on-primary-fixed": "#001453",
+            "on-secondary-fixed-variant": "#003ea8",
+            "background": "#f8f9ff",
+            "tertiary-fixed": "#85f8c4",
+            "surface-bright": "#f8f9ff",
+            "surface-container-highest": "#d3e4fe",
+            "on-surface": "#0b1c30",
+            "surface": "#f8f9ff",
+            "on-error": "#ffffff",
+            "tertiary-container": "#00563a",
+            "secondary-fixed-dim": "#b4c5ff",
+            "primary": "#00288e",
+            "on-background": "#0b1c30",
+            "on-primary-container": "#a8b8ff",
+            "primary-fixed": "#dde1ff",
+            "on-tertiary-fixed": "#002114",
+            "on-error-container": "#93000a",
+            "surface-container-lowest": "#ffffff",
+            "on-primary": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "secondary": "#0051d5",
+            "on-surface-variant": "#444653",
+            "inverse-surface": "#213145",
+            "inverse-on-surface": "#eaf1ff",
+            "surface-container-high": "#dce9ff",
+            "on-secondary-container": "#fefcff",
+            "on-tertiary-fixed-variant": "#005137"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-lg": "1rem",
+            "space-xs": "0.25rem",
+            "space-xl": "1.5rem",
+            "space-md": "0.75rem",
+            "space-sm": "0.5rem",
+            "margin": "1.5rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "label-sm": ["Inter", "Noto Sans TC", "sans-serif"],
+            "body-md": ["Inter", "Noto Sans TC", "sans-serif"],
+            "label-md": ["Inter", "Noto Sans TC", "sans-serif"],
+            "body-sm": ["Inter", "Noto Sans TC", "sans-serif"],
+            "headline-md": ["Noto Sans", "Noto Sans TC", "sans-serif"],
+            "kpi-value": ["Inter", "sans-serif"],
+            "title-md": ["Noto Sans", "Noto Sans TC", "sans-serif"],
+            "label-lg": ["Inter", "Noto Sans TC", "sans-serif"],
+            "headline-sm": ["Noto Sans", "Noto Sans TC", "sans-serif"],
+            "headline-lg": ["Noto Sans", "Noto Sans TC", "sans-serif"]
+          },
+          "fontSize": {
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "kpi-value": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "title-md": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "label-lg": ["13px", { "lineHeight": "18px", "fontWeight": "500" }],
+            "headline-sm": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col font-body-md text-body-md antialiased">
+<header class="sticky top-0 z-50 flex justify-between items-center w-full h-14 px-6 max-w-full mx-auto bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-outline shadow-sm dark:shadow-none">
+<div class="flex items-center gap-6">
+<a class="flex items-center gap-2.5 text-headline-md font-headline-md text-on-surface dark:text-inverse-on-surface font-bold tracking-tight shrink-0" href="#">
+<span class="material-symbols-outlined text-primary dark:text-inverse-primary" data-icon="pedal_bike">pedal_bike</span>
+<span>單車零件調度</span>
+</a>
+<nav class="hidden md:flex items-center gap-1">
+<a class="px-3 py-1.5 rounded-lg font-label-lg text-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">調度</a>
+<a class="px-3 py-1.5 rounded-lg font-label-lg text-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">批核</a>
+<a class="px-3 py-1.5 rounded-lg font-label-lg text-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">商品</a>
+<a class="px-3 py-1.5 rounded-lg font-label-lg text-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">採購</a>
+<a aria-current="page" class="px-3 py-1.5 font-label-lg text-label-lg text-primary dark:text-inverse-primary font-bold border-b-2 border-primary dark:border-inverse-primary pb-1 transition-colors duration-150" href="/reports/purchases">採購報表</a>
+<a class="px-3 py-1.5 rounded-lg font-label-lg text-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">站點庫存</a>
+<a class="px-3 py-1.5 rounded-lg font-label-lg text-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">站點登記</a>
+</nav>
+</div>
+<div class="flex items-center gap-4 shrink-0">
+<div class="flex items-center gap-2 text-body-sm font-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] text-outline" data-icon="schedule">schedule</span>
+<span class="tabular-nums">2026-12-02（香港時間）</span>
+</div>
+<div class="h-4 w-px bg-outline-variant"></div>
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-primary-fixed text-on-primary-fixed font-label-md text-label-md font-semibold">張</span>
+<span class="font-label-lg text-label-lg text-on-surface">張調度員</span>
+</div>
+</div>
+</header>
+<main class="flex-1 w-full max-w-[1440px] mx-auto px-4 md:px-6 py-6 space-y-4">
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 md:p-5">
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+<div class="space-y-1.5 max-w-3xl">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[22px]" data-icon="analytics">analytics</span>
+<h1 class="font-headline-lg text-headline-lg text-on-surface">採購金額</h1>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+            按開單日期（香港時間）計算。金額是港幣元整數：訂購金額為件數乘單價，已收金額為已收件數乘單價，未收金額為差額件數乘單價。已取消的單不計入合計。
+          </p>
+</div>
+<form class="flex flex-wrap items-end gap-3 shrink-0" id="date-filter-form">
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface-variant" for="date-from">由</label>
+<input class="h-9 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest font-body-sm text-body-sm text-on-surface tabular-nums focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary" id="date-from" placeholder="yyyy-mm-dd" type="date"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface-variant" for="date-to">至</label>
+<input class="h-9 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest font-body-sm text-body-sm text-on-surface tabular-nums focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary" id="date-to" placeholder="yyyy-mm-dd" type="date"/>
+</div>
+<button class="h-9 px-3.5 rounded-lg border border-outline-variant bg-surface-container-lowest font-label-lg text-label-lg text-on-surface hover:bg-surface-container-low transition-colors duration-150" id="reset-filter-btn" type="button">
+            重設
+          </button>
+</form>
+</div>
+</section>
+<section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex items-center justify-between">
+<div class="space-y-1">
+<span class="font-label-md text-label-md text-on-surface-variant">訂購金額</span>
+<div class="font-kpi-value text-kpi-value text-on-surface tabular-nums">HK$6,760</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" data-icon="shopping_cart">shopping_cart</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex items-center justify-between">
+<div class="space-y-1">
+<span class="font-label-md text-label-md text-on-surface-variant">已收金額</span>
+<div class="font-kpi-value text-kpi-value text-tertiary tabular-nums">HK$6,760</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex items-center justify-between">
+<div class="space-y-1">
+<span class="font-label-md text-label-md text-on-surface-variant">未收金額</span>
+<div class="font-kpi-value text-kpi-value text-on-surface-variant tabular-nums">HK$0</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined" data-icon="pending_actions">pending_actions</span>
+</div>
+</div>
+</section>
+<section class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+<div class="xl:col-span-6 bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<div class="px-4 py-3 border-b border-outline-variant flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">按供應商</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">2 間供應商</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant">
+<th class="px-4 py-2.5 font-label-md text-label-md text-on-surface-variant">供應商</th>
+<th class="px-4 py-2.5 font-label-md text-label-md text-on-surface-variant text-right">訂購金額</th>
+<th class="px-4 py-2.5 font-label-md text-label-md text-on-surface-variant text-right">已收金額</th>
+<th class="px-4 py-2.5 font-label-md text-label-md text-on-surface-variant text-right">未收金額</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<tr class="h-10 hover:bg-surface-container-low transition-colors duration-150">
+<td class="px-4 py-2.5 font-body-sm text-body-sm font-medium text-on-surface">海外特約廠</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface text-right tabular-nums">HK$4,800</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-tertiary text-right tabular-nums">HK$4,800</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface-variant text-right tabular-nums">HK$0</td>
+</tr>
+<tr class="h-10 hover:bg-surface-container-low transition-colors duration-150">
+<td class="px-4 py-2.5 font-body-sm text-body-sm font-medium text-on-surface">供應商 A</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface text-right tabular-nums">HK$1,960</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-tertiary text-right tabular-nums">HK$1,960</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface-variant text-right tabular-nums">HK$0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="xl:col-span-6 bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<div class="px-4 py-3 border-b border-outline-variant flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">按零件</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">3 項零件</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant">
+<th class="px-4 py-2.5 font-label-md text-label-md text-on-surface-variant">零件</th>
+<th class="px-4 py-2.5 font-label-md text-label-md text-on-surface-variant text-right">訂購金額</th>
+<th class="px-4 py-2.5 font-label-md text-label-md text-on-surface-variant text-right">已收金額</th>
+<th class="px-4 py-2.5 font-label-md text-label-md text-on-surface-variant text-right">未收金額</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<tr class="h-10 hover:bg-surface-container-low transition-colors duration-150">
+<td class="px-4 py-2.5 font-body-sm text-body-sm font-medium text-on-surface">BP-004 智能車鎖總成</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface text-right tabular-nums">HK$4,800</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-tertiary text-right tabular-nums">HK$4,800</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface-variant text-right tabular-nums">HK$0</td>
+</tr>
+<tr class="h-10 hover:bg-surface-container-low transition-colors duration-150">
+<td class="px-4 py-2.5 font-body-sm text-body-sm font-medium text-on-surface">BP-001 前煞車線與套管</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface text-right tabular-nums">HK$1,000</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-tertiary text-right tabular-nums">HK$1,000</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface-variant text-right tabular-nums">HK$0</td>
+</tr>
+<tr class="h-10 hover:bg-surface-container-low transition-colors duration-150">
+<td class="px-4 py-2.5 font-body-sm text-body-sm font-medium text-on-surface">BP-002 內胎 26吋</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface text-right tabular-nums">HK$960</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-tertiary text-right tabular-nums">HK$960</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface-variant text-right tabular-nums">HK$0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<div class="px-4 py-3 border-b border-outline-variant flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">明細</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant" id="detail-count">共 4 筆採購單</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant">
+<th class="px-4 py-2.5 font-label-md text-label-md text-on-surface-variant">單號</th>
+<th class="px-4 py-2.5 font-label-md text-label-md text-on-surface-variant">供應商</th>
+<th class="px-4 py-2.5 font-label-md text-label-md text-on-surface-variant">零件</th>
+<th class="px-4 py-2.5 font-label-md text-label-md text-on-surface-variant text-right">數量</th>
+<th class="px-4 py-2.5 font-label-md text-label-md text-on-surface-variant text-right">單價</th>
+<th class="px-4 py-2.5 font-label-md text-label-md text-on-surface-variant text-right">金額</th>
+<th class="px-4 py-2.5 font-label-md text-label-md text-on-surface-variant">狀態</th>
+<th class="px-4 py-2.5 font-label-md text-label-md text-on-surface-variant text-right">日期</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant" id="details-tbody">
+<tr class="h-10 hover:bg-surface-container-low transition-colors duration-150" data-date="2026-11-28">
+<td class="px-4 py-2.5 font-body-sm text-body-sm font-medium text-primary tabular-nums">PO-20261128-01</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface">海外特約廠</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface">BP-004 智能車鎖總成</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface text-right tabular-nums">10</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface text-right tabular-nums">HK$480</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm font-medium text-on-surface text-right tabular-nums">HK$4,800</td>
+<td class="px-4 py-2.5">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-label-md text-label-md bg-tertiary-fixed text-on-tertiary-fixed">已收齊</span>
+</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface-variant text-right tabular-nums">2026-11-28</td>
+</tr>
+<tr class="h-10 hover:bg-surface-container-low transition-colors duration-150" data-date="2026-11-25">
+<td class="px-4 py-2.5 font-body-sm text-body-sm font-medium text-primary tabular-nums">PO-20261125-01</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface">供應商 A</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface">BP-002 內胎 26吋</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface text-right tabular-nums">80</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface text-right tabular-nums">HK$12</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm font-medium text-on-surface text-right tabular-nums">HK$960</td>
+<td class="px-4 py-2.5">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-label-md text-label-md bg-tertiary-fixed text-on-tertiary-fixed">已收齊</span>
+</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface-variant text-right tabular-nums">2026-11-25</td>
+</tr>
+<tr class="h-10 hover:bg-surface-container-low transition-colors duration-150" data-date="2026-11-20">
+<td class="px-4 py-2.5 font-body-sm text-body-sm font-medium text-on-surface-variant tabular-nums">PO-20261120-01</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface-variant">海外特約廠</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface-variant">BP-005 變速指撥控制器</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface-variant text-right tabular-nums">6</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface-variant text-right tabular-nums">HK$210</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface-variant text-right tabular-nums">HK$1,260</td>
+<td class="px-4 py-2.5">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-label-md text-label-md bg-error-container text-error">已取消 不計入合計</span>
+</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface-variant text-right tabular-nums">2026-11-20</td>
+</tr>
+<tr class="h-10 hover:bg-surface-container-low transition-colors duration-150" data-date="2026-11-18">
+<td class="px-4 py-2.5 font-body-sm text-body-sm font-medium text-primary tabular-nums">PO-20261118-01</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface">供應商 A</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface">BP-001 前煞車線與套管</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface text-right tabular-nums">40</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface text-right tabular-nums">HK$25</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm font-medium text-on-surface text-right tabular-nums">HK$1,000</td>
+<td class="px-4 py-2.5">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-label-md text-label-md bg-tertiary-fixed text-on-tertiary-fixed">已收齊</span>
+</td>
+<td class="px-4 py-2.5 font-body-sm text-body-sm text-on-surface-variant text-right tabular-nums">2026-11-18</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+<footer class="flex justify-between items-center w-full px-6 py-3 max-w-full mx-auto bg-surface-container-lowest dark:bg-inverse-surface border-t border-outline-variant dark:border-outline">
+<span class="font-body-sm text-body-sm text-on-surface-variant dark:text-surface-variant">© 2024 自行車零件中央調度系統 · 即時庫存與站點調撥監控</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant dark:text-surface-variant">香港時間 (HKT)</span>
+</footer>
+<script>
+    (function () {
+      const fromInput = document.getElementById('date-from');
+      const toInput = document.getElementById('date-to');
+      const resetBtn = document.getElementById('reset-filter-btn');
+      const tbody = document.getElementById('details-tbody');
+      const countEl = document.getElementById('detail-count');
+      const rows = Array.from(tbody.querySelectorAll('tr'));
+
+      function filterRows() {
+        const fromVal = fromInput.value;
+        const toVal = toInput.value;
+        let visibleCount = 0;
+
+        rows.forEach((row) => {
+          const rowDate = row.getAttribute('data-date');
+          const afterFrom = !fromVal || rowDate >= fromVal;
+          const beforeTo = !toVal || rowDate <= toVal;
+          if (afterFrom && beforeTo) {
+            row.classList.remove('hidden');
+            visibleCount++;
+          } else {
+            row.classList.add('hidden');
+          }
+        });
+
+        countEl.textContent = `共 ${visibleCount} 筆採購單`;
+      }
+
+      fromInput.addEventListener('change', filterRows);
+      toInput.addEventListener('change', filterRows);
+      resetBtn.addEventListener('click', () => {
+        fromInput.value = '';
+        toInput.value = '';
+        filterRows();
+      });
+    })();
+  </script>
+</body></html>

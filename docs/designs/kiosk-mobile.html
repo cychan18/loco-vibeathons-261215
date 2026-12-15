@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>單車零件調度 — 站點登記</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+TC:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-fixed": "#00174b",
+            "on-primary-fixed-variant": "#173bab",
+            "on-tertiary-fixed-variant": "#005137",
+            "surface-container-highest": "#d3e4fe",
+            "primary": "#00288e",
+            "tertiary-fixed": "#85f8c4",
+            "on-tertiary-fixed": "#002114",
+            "primary-fixed": "#dde1ff",
+            "on-error": "#ffffff",
+            "secondary-fixed-dim": "#b4c5ff",
+            "primary-container": "#1e40af",
+            "tertiary": "#003d28",
+            "on-secondary-fixed-variant": "#003ea8",
+            "surface-bright": "#f8f9ff",
+            "secondary": "#0051d5",
+            "surface-dim": "#cbdbf5",
+            "error": "#ba1a1a",
+            "error-container": "#ffdad6",
+            "surface-container": "#e5eeff",
+            "on-surface-variant": "#444653",
+            "on-primary-container": "#a8b8ff",
+            "surface-variant": "#d3e4fe",
+            "outline-variant": "#c4c5d5",
+            "surface": "#f8f9ff",
+            "inverse-surface": "#213145",
+            "on-tertiary-container": "#5bcf9e",
+            "on-background": "#0b1c30",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed": "#001453",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary-container": "#fefcff",
+            "background": "#f8f9ff",
+            "surface-container-high": "#dce9ff",
+            "tertiary-container": "#00563a",
+            "secondary-fixed": "#dbe1ff",
+            "on-surface": "#0b1c30",
+            "surface-tint": "#3755c3",
+            "primary-fixed-dim": "#b8c4ff",
+            "inverse-on-surface": "#eaf1ff",
+            "on-primary": "#ffffff",
+            "tertiary-fixed-dim": "#68dba9",
+            "inverse-primary": "#b8c4ff",
+            "on-tertiary": "#ffffff",
+            "surface-container-low": "#eff4ff",
+            "outline": "#757684",
+            "on-error-container": "#93000a",
+            "secondary-container": "#316bf3"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-lg": "1rem",
+            "space-xs": "0.25rem",
+            "gutter": "1rem",
+            "space-md": "0.75rem",
+            "space-sm": "0.5rem",
+            "margin": "1.5rem",
+            "space-xl": "1.5rem"
+          },
+          "fontFamily": {
+            "label-lg": ["Inter", "Noto Sans TC", "sans-serif"],
+            "headline-lg": ["Noto Sans TC", "Inter", "sans-serif"],
+            "label-sm": ["Inter", "Noto Sans TC", "sans-serif"],
+            "label-md": ["Inter", "Noto Sans TC", "sans-serif"],
+            "headline-sm": ["Noto Sans TC", "Inter", "sans-serif"],
+            "kpi-value": ["Inter", "sans-serif"],
+            "title-md": ["Noto Sans TC", "Inter", "sans-serif"],
+            "headline-md": ["Noto Sans TC", "Inter", "sans-serif"],
+            "body-sm": ["Inter", "Noto Sans TC", "sans-serif"],
+            "body-md": ["Inter", "Noto Sans TC", "sans-serif"]
+          },
+          "fontSize": {
+            "label-lg": ["13px", { "lineHeight": "18px", "fontWeight": "500" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "headline-sm": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "kpi-value": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "title-md": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface font-body-md text-body-md min-h-screen flex flex-col antialiased">
+<!-- Top Navigation Bar -->
+<header class="sticky top-0 z-50 bg-surface-container-lowest border-b border-outline-variant shadow-sm w-full">
+<div class="flex flex-col md:flex-row md:items-center md:justify-between max-w-5xl mx-auto px-4 md:px-6">
+<div class="flex items-center justify-between h-14">
+<a class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight flex items-center gap-2 shrink-0" href="#">
+<span class="material-symbols-outlined text-primary">hub</span>
+<span>單車零件調度</span>
+</a>
+<div class="flex items-center gap-2 md:hidden">
+<span class="px-2 py-1 rounded-lg bg-surface-container-low text-primary font-label-sm text-label-sm">Kiosk #01</span>
+</div>
+</div>
+<!-- Horizontally Scrollable Navigation Links -->
+<nav aria-label="主導覽" class="flex items-center gap-5 overflow-x-auto no-scrollbar pb-2 md:pb-0 md:h-14">
+<a class="whitespace-nowrap font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-150 py-1" href="#">調度</a>
+<a class="whitespace-nowrap font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-150 py-1" href="#">批核</a>
+<a class="whitespace-nowrap font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-150 py-1" href="#">商品</a>
+<a class="whitespace-nowrap font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-150 py-1" href="#">採購</a>
+<a class="whitespace-nowrap font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-150 py-1" href="#">採購報表</a>
+<a class="whitespace-nowrap font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-150 py-1" href="#">站點庫存</a>
+<a aria-current="page" class="whitespace-nowrap font-label-lg text-label-lg text-primary font-bold border-b-2 border-primary pb-1 pt-1 transition-colors duration-150" href="/kiosk">站點登記</a>
+</nav>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="flex-1 w-full max-w-2xl mx-auto px-4 py-5 space-y-4">
+<!-- Station Sub-header -->
+<section class="flex items-center justify-between bg-surface-container-lowest border border-outline-variant rounded-xl p-4">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface">站點登記</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">沙田站 Kiosk #01</p>
+</div>
+<div aria-hidden="true" class="w-11 h-11 rounded-xl bg-primary-fixed flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined">pedal_bike</span>
+</div>
+</section>
+<!-- Step Indicator Bar -->
+<section aria-label="登記步驟" class="grid grid-cols-3 gap-2 bg-surface-container-lowest border border-outline-variant rounded-xl p-2">
+<div class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg bg-primary-fixed text-primary font-label-md text-label-md font-bold transition-colors duration-150" id="step-1-indicator">
+<span class="w-5 h-5 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label-sm text-label-sm">1</span>
+<span>選零件</span>
+</div>
+<div class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-on-surface-variant font-label-md text-label-md transition-colors duration-150" id="step-2-indicator">
+<span class="w-5 h-5 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center font-label-sm text-label-sm">2</span>
+<span>選動作</span>
+</div>
+<div class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-on-surface-variant font-label-md text-label-md transition-colors duration-150" id="step-3-indicator">
+<span class="w-5 h-5 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center font-label-sm text-label-sm">3</span>
+<span>輸入數量</span>
+</div>
+</section>
+<!-- Card 1 — 選擇或掃描零件 -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">選擇或掃描零件</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">步驟 1 / 3</span>
+</div>
+<!-- Search + QR Scan -->
+<div class="flex items-center gap-2">
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+<input class="w-full h-10 pl-10 pr-3 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant font-body-md text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" id="part-search" placeholder="零件編號或名稱" type="text"/>
+</div>
+<button aria-label="掃描零件條碼" class="h-10 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface flex items-center justify-center gap-1.5 transition-colors duration-150 shrink-0" id="qr-scan-btn" type="button">
+<span class="material-symbols-outlined text-[20px] text-primary">qr_code_scanner</span>
+<span class="font-label-md text-label-md hidden sm:inline">掃描</span>
+</button>
+</div>
+<!-- Selectable Part Buttons -->
+<div aria-label="零件清單" class="space-y-2" id="part-list" role="radiogroup">
+<!-- BP-004 (Selected) -->
+<button aria-checked="true" class="part-option w-full flex items-center justify-between p-3 rounded-lg border-2 border-primary bg-surface-container-low text-left transition-colors duration-150" data-part-id="BP-004" data-part-name="智能車鎖總成" data-stock="7" role="radio" type="button">
+<div class="min-w-0 pr-3">
+<div class="font-label-md text-label-md text-primary font-bold tabular-nums">BP-004</div>
+<div class="font-title-md text-title-md text-on-surface truncate">智能車鎖總成</div>
+</div>
+<div class="flex items-center gap-2.5 shrink-0">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-lowest border border-outline-variant font-label-md text-label-md text-on-surface tabular-nums">實倉 7</span>
+<span class="part-check material-symbols-outlined text-primary text-[20px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+</button>
+<!-- BP-001 -->
+<button aria-checked="false" class="part-option w-full flex items-center justify-between p-3 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-left transition-colors duration-150" data-part-id="BP-001" data-part-name="前煞車線與套管" data-stock="21" role="radio" type="button">
+<div class="min-w-0 pr-3">
+<div class="font-label-md text-label-md text-on-surface-variant tabular-nums">BP-001</div>
+<div class="font-title-md text-title-md text-on-surface truncate">前煞車線與套管</div>
+</div>
+<div class="flex items-center gap-2.5 shrink-0">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-low border border-outline-variant font-label-md text-label-md text-on-surface tabular-nums">實倉 21</span>
+<span class="part-check material-symbols-outlined text-outline-variant text-[20px]">radio_button_unchecked</span>
+</div>
+</button>
+<!-- BP-002 -->
+<button aria-checked="false" class="part-option w-full flex items-center justify-between p-3 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-left transition-colors duration-150" data-part-id="BP-002" data-part-name="內胎 26吋" data-stock="28" role="radio" type="button">
+<div class="min-w-0 pr-3">
+<div class="font-label-md text-label-md text-on-surface-variant tabular-nums">BP-002</div>
+<div class="font-title-md text-title-md text-on-surface truncate">內胎 26吋</div>
+</div>
+<div class="flex items-center gap-2.5 shrink-0">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-low border border-outline-variant font-label-md text-label-md text-on-surface tabular-nums">實倉 28</span>
+<span class="part-check material-symbols-outlined text-outline-variant text-[20px]">radio_button_unchecked</span>
+</div>
+</button>
+<!-- BP-007 -->
+<button aria-checked="false" class="part-option w-full flex items-center justify-between p-3 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-left transition-colors duration-150" data-part-id="BP-007" data-part-name="高精密軸承中軸" data-stock="4" role="radio" type="button">
+<div class="min-w-0 pr-3">
+<div class="font-label-md text-label-md text-on-surface-variant tabular-nums">BP-007</div>
+<div class="font-title-md text-title-md text-on-surface truncate">高精密軸承中軸</div>
+</div>
+<div class="flex items-center gap-2.5 shrink-0">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-low border border-outline-variant font-label-md text-label-md text-on-surface tabular-nums">實倉 4</span>
+<span class="part-check material-symbols-outlined text-outline-variant text-[20px]">radio_button_unchecked</span>
+</div>
+</button>
+</div>
+</section>
+<!-- Card 2 — 選擇動作 -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">選擇動作</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">步驟 2 / 3</span>
+</div>
+<div aria-label="登記動作" class="space-y-2" id="action-list" role="radiogroup">
+<!-- 維修核銷 (Selected) -->
+<button aria-checked="true" class="action-option w-full flex items-center justify-between p-3 rounded-lg border-2 border-primary bg-surface-container-low text-left transition-colors duration-150" data-action="維修核銷" role="radio" type="button">
+<span class="font-title-md text-title-md text-on-surface">維修核銷</span>
+<span class="action-radio w-5 h-5 rounded-full border-2 border-primary flex items-center justify-center">
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+</span>
+</button>
+<!-- 到貨點收 -->
+<button aria-checked="false" class="action-option w-full flex items-center justify-between p-3 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-left transition-colors duration-150" data-action="到貨點收" role="radio" type="button">
+<span class="font-title-md text-title-md text-on-surface">到貨點收</span>
+<span class="action-radio w-5 h-5 rounded-full border-2 border-outline-variant flex items-center justify-center"></span>
+</button>
+<!-- 申請補貨 -->
+<button aria-checked="false" class="action-option w-full flex items-center justify-between p-3 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-left transition-colors duration-150" data-action="申請補貨" role="radio" type="button">
+<span class="font-title-md text-title-md text-on-surface">申請補貨</span>
+<span class="action-radio w-5 h-5 rounded-full border-2 border-outline-variant flex items-center justify-center"></span>
+</button>
+</div>
+</section>
+<!-- Card 3 — 輸入數量 -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">輸入數量</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">步驟 3 / 3</span>
+</div>
+<form class="space-y-3" id="kiosk-form">
+<div>
+<label class="sr-only" for="quantity-input">件數</label>
+<input class="w-full h-11 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant font-kpi-value text-kpi-value tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" id="quantity-input" inputmode="numeric" min="1" placeholder="件數" type="number"/>
+</div>
+<button class="w-full h-11 rounded-lg bg-primary-container hover:bg-secondary text-on-primary font-title-md text-title-md transition-colors duration-150 flex items-center justify-center gap-2" type="submit">
+<span>送出</span>
+</button>
+<p class="font-body-sm text-body-sm text-on-surface-variant" id="helper-caption">
+          沙田站實倉 7 件。維修核銷減本站；到貨點收由中央倉調入。
+        </p>
+<div class="hidden p-3 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed font-label-md text-label-md" id="submit-feedback"></div>
+</form>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-lowest border-t border-outline-variant mt-auto w-full">
+<div class="flex justify-between items-center w-full px-6 py-3 max-w-5xl mx-auto">
+<p class="font-body-sm text-body-sm text-on-surface-variant">© 2024 自行車零件中央調度系統 · 即時庫存與站點調撥監控</p>
+</div>
+</footer>
+<script>
+    (function () {
+      const partOptions = document.querySelectorAll('.part-option');
+      const actionOptions = document.querySelectorAll('.action-option');
+      const searchInput = document.getElementById('part-search');
+      const helperCaption = document.getElementById('helper-caption');
+      const quantityInput = document.getElementById('quantity-input');
+      const form = document.getElementById('kiosk-form');
+      const feedback = document.getElementById('submit-feedback');
+
+      let selectedPart = { id: 'BP-004', name: '智能車鎖總成', stock: '7' };
+      let selectedAction = '維修核銷';
+
+      function updateHelperCaption() {
+        helperCaption.textContent = `沙田站實倉 ${selectedPart.stock} 件。維修核銷減本站；到貨點收由中央倉調入。`;
+      }
+
+      partOptions.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          partOptions.forEach((item) => {
+            item.setAttribute('aria-checked', 'false');
+            item.classList.remove('border-2', 'border-primary', 'bg-surface-container-low');
+            item.classList.add('border', 'border-outline-variant', 'bg-surface-container-lowest');
+            const icon = item.querySelector('.part-check');
+            icon.textContent = 'radio_button_unchecked';
+            icon.classList.remove('text-primary');
+            icon.classList.add('text-outline-variant');
+            icon.style.fontVariationSettings = "'FILL' 0";
+          });
+
+          btn.setAttribute('aria-checked', 'true');
+          btn.classList.remove('border', 'border-outline-variant', 'bg-surface-container-lowest');
+          btn.classList.add('border-2', 'border-primary', 'bg-surface-container-low');
+          const activeIcon = btn.querySelector('.part-check');
+          activeIcon.textContent = 'check_circle';
+          activeIcon.classList.remove('text-outline-variant');
+          activeIcon.classList.add('text-primary');
+          activeIcon.style.fontVariationSettings = "'FILL' 1";
+
+          selectedPart = {
+            id: btn.dataset.partId,
+            name: btn.dataset.partName,
+            stock: btn.dataset.stock
+          };
+          updateHelperCaption();
+        });
+      });
+
+      actionOptions.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          actionOptions.forEach((item) => {
+            item.setAttribute('aria-checked', 'false');
+            item.classList.remove('border-2', 'border-primary', 'bg-surface-container-low');
+            item.classList.add('border', 'border-outline-variant', 'bg-surface-container-lowest');
+            const radio = item.querySelector('.action-radio');
+            radio.classList.remove('border-primary');
+            radio.classList.add('border-outline-variant');
+            radio.innerHTML = '';
+          });
+
+          btn.setAttribute('aria-checked', 'true');
+          btn.classList.remove('border', 'border-outline-variant', 'bg-surface-container-lowest');
+          btn.classList.add('border-2', 'border-primary', 'bg-surface-container-low');
+          const activeRadio = btn.querySelector('.action-radio');
+          activeRadio.classList.remove('border-outline-variant');
+          activeRadio.classList.add('border-primary');
+          activeRadio.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>';
+
+          selectedAction = btn.dataset.action;
+        });
+      });
+
+      searchInput.addEventListener('input', (e) => {
+        const query = e.target.value.trim().toLowerCase();
+        partOptions.forEach((btn) => {
+          const text = `${btn.dataset.partId} ${btn.dataset.partName}`.toLowerCase();
+          btn.style.display = text.includes(query) ? 'flex' : 'none';
+        });
+      });
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const qty = parseInt(quantityInput.value, 10);
+        if (!qty || qty <= 0) {
+          quantityInput.focus();
+          return;
+        }
+        feedback.textContent = `已送出登記：${selectedPart.id} ${selectedPart.name} · ${selectedAction} ${qty} 件`;
+        feedback.classList.remove('hidden');
+        quantityInput.value = '';
+      });
+    })();
+  </script>
+</body></html>

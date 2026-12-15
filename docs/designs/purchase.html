@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>單車零件調度 — 採購</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "error-container": "#ffdad6",
+            "on-surface-variant": "#444653",
+            "surface-container-lowest": "#ffffff",
+            "inverse-primary": "#b8c4ff",
+            "on-surface": "#0b1c30",
+            "surface-dim": "#cbdbf5",
+            "on-error-container": "#93000a",
+            "secondary-fixed-dim": "#b4c5ff",
+            "primary-fixed-dim": "#b8c4ff",
+            "outline": "#757684",
+            "on-primary-container": "#a8b8ff",
+            "on-background": "#0b1c30",
+            "surface": "#f8f9ff",
+            "primary-fixed": "#dde1ff",
+            "on-secondary-fixed-variant": "#003ea8",
+            "on-tertiary-fixed-variant": "#005137",
+            "on-primary-fixed": "#001453",
+            "surface-bright": "#f8f9ff",
+            "secondary-fixed": "#dbe1ff",
+            "primary": "#00288e",
+            "surface-variant": "#d3e4fe",
+            "surface-container-high": "#dce9ff",
+            "on-error": "#ffffff",
+            "tertiary-container": "#00563a",
+            "surface-container-low": "#eff4ff",
+            "on-primary-fixed-variant": "#173bab",
+            "inverse-on-surface": "#eaf1ff",
+            "secondary": "#0051d5",
+            "surface-container": "#e5eeff",
+            "error": "#ba1a1a",
+            "background": "#f8f9ff",
+            "tertiary-fixed-dim": "#68dba9",
+            "primary-container": "#1e40af",
+            "on-secondary": "#ffffff",
+            "on-secondary-container": "#fefcff",
+            "on-tertiary-container": "#5bcf9e",
+            "outline-variant": "#c4c5d5",
+            "surface-tint": "#3755c3",
+            "surface-container-highest": "#d3e4fe",
+            "tertiary-fixed": "#85f8c4",
+            "on-tertiary": "#ffffff",
+            "on-primary": "#ffffff",
+            "tertiary": "#003d28",
+            "on-tertiary-fixed": "#002114",
+            "inverse-surface": "#213145",
+            "on-secondary-fixed": "#00174b",
+            "secondary-container": "#316bf3"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xl": "1.5rem",
+            "margin": "1.5rem",
+            "space-md": "0.75rem",
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "label-md": ["Inter"],
+            "headline-lg": ["Noto Sans"],
+            "label-lg": ["Inter"],
+            "title-md": ["Noto Sans"],
+            "headline-md": ["Noto Sans"],
+            "headline-sm": ["Noto Sans"],
+            "body-sm": ["Inter"],
+            "kpi-value": ["Inter"],
+            "label-sm": ["Inter"],
+            "body-md": ["Inter"]
+          },
+          "fontSize": {
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-lg": ["13px", { "lineHeight": "18px", "fontWeight": "500" }],
+            "title-md": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-sm": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "kpi-value": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md min-h-screen flex flex-col">
+<header class="sticky top-0 z-50 flex justify-between items-center w-full h-14 px-6 max-w-full mx-auto bg-surface-container-lowest shadow-sm">
+<div class="flex items-center gap-8">
+<a class="flex items-center gap-2 text-headline-md font-headline-md text-on-surface tracking-tight font-bold" href="#">
+<span class="material-symbols-outlined text-primary-container" data-icon="pedal_bike">pedal_bike</span>
+<span>單車零件調度</span>
+</a>
+<nav class="hidden md:flex items-center gap-6">
+<a class="text-label-lg font-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface px-2 py-1 rounded-lg transition-colors duration-150" href="#">調度</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface px-2 py-1 rounded-lg transition-colors duration-150" href="#">批核</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface px-2 py-1 rounded-lg transition-colors duration-150" href="#">商品</a>
+<a class="text-label-lg font-label-lg text-primary-container font-bold border-b-2 border-primary-container pb-1 px-2 py-1 transition-colors duration-150" href="/purchase">採購</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface px-2 py-1 rounded-lg transition-colors duration-150" href="#">採購報表</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface px-2 py-1 rounded-lg transition-colors duration-150" href="#">站點庫存</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface px-2 py-1 rounded-lg transition-colors duration-150" href="#">站點登記</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2 text-body-sm font-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-primary-container text-[18px]" data-icon="person">person</span>
+<span class="font-title-md text-title-md text-on-surface">張調度員</span>
+</div>
+<span class="text-outline-variant">|</span>
+<div class="flex items-center gap-1.5 text-label-md font-label-md text-on-surface-variant tabular-nums">
+<span class="material-symbols-outlined text-[16px]" data-icon="schedule">schedule</span>
+<span>2026-12-02（香港時間）</span>
+</div>
+</div>
+</header>
+<main class="flex-1 w-full max-w-[1440px] mx-auto px-4 md:px-6 py-6 flex flex-col gap-4">
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4">
+<div>
+<h1 class="text-headline-md font-headline-md text-on-surface">開採購單</h1>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-0.5">只列實質可用不大於再訂購點的零件。調度頁的庫存列會跳到對應的一行。</p>
+</div>
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-error-container text-on-error-container text-label-md font-label-md">
+<span class="material-symbols-outlined text-[14px]" data-icon="warning">warning</span>
+<span>5 項採購逾期</span>
+</span>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-y border-outline-variant text-label-md font-label-md text-on-surface-variant">
+<th class="py-2.5 px-3 font-semibold">零件</th>
+<th class="py-2.5 px-3 font-semibold text-right">建議補貨</th>
+<th class="py-2.5 px-3 font-semibold text-right">訂購數量</th>
+<th class="py-2.5 px-3 font-semibold text-right">覆蓋天數</th>
+<th class="py-2.5 px-3 font-semibold text-right">交期（日）</th>
+<th class="py-2.5 px-3 font-semibold text-center">標記</th>
+<th class="py-2.5 px-3 font-semibold text-right">採購單</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-body-sm font-body-sm text-on-surface">
+<tr class="hover:bg-surface-container-low transition-colors duration-150 h-10">
+<td class="py-2 px-3 font-title-md text-title-md">BP-004 智能車鎖總成</td>
+<td class="py-2 px-3 text-right tabular-nums">126</td>
+<td class="py-2 px-3 text-right">
+<input class="w-24 h-8 px-2 text-right tabular-nums text-body-sm font-body-sm bg-surface-container-lowest border border-outline-variant rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary" min="1" type="number" value="126"/>
+</td>
+<td class="py-2 px-3 text-right tabular-nums">4.2857</td>
+<td class="py-2 px-3 text-right tabular-nums">21</td>
+<td class="py-2 px-3 text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-error-container text-on-error-container text-label-md font-label-md">採購逾期</span>
+</td>
+<td class="py-2 px-3 text-right">
+<button class="bg-primary-container hover:bg-secondary text-on-primary text-label-md font-label-md px-3.5 py-1.5 rounded-lg transition-colors duration-150" onclick="createDraftPO('BP-004 智能車鎖總成', this)" type="button">開採購單</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors duration-150 h-10">
+<td class="py-2 px-3 font-title-md text-title-md">BP-007 高精密軸承中軸</td>
+<td class="py-2 px-3 text-right tabular-nums">73</td>
+<td class="py-2 px-3 text-right">
+<input class="w-24 h-8 px-2 text-right tabular-nums text-body-sm font-body-sm bg-surface-container-lowest border border-outline-variant rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary" min="1" type="number" value="73"/>
+</td>
+<td class="py-2 px-3 text-right tabular-nums">3.0000</td>
+<td class="py-2 px-3 text-right tabular-nums">18</td>
+<td class="py-2 px-3 text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-error-container text-on-error-container text-label-md font-label-md">採購逾期</span>
+</td>
+<td class="py-2 px-3 text-right">
+<button class="bg-primary-container hover:bg-secondary text-on-primary text-label-md font-label-md px-3.5 py-1.5 rounded-lg transition-colors duration-150" onclick="createDraftPO('BP-007 高精密軸承中軸', this)" type="button">開採購單</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors duration-150 h-10">
+<td class="py-2 px-3 font-title-md text-title-md">BP-010 LED一體化車頭燈</td>
+<td class="py-2 px-3 text-right tabular-nums">101</td>
+<td class="py-2 px-3 text-right">
+<input class="w-24 h-8 px-2 text-right tabular-nums text-body-sm font-body-sm bg-surface-container-lowest border border-outline-variant rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary" min="1" type="number" value="101"/>
+</td>
+<td class="py-2 px-3 text-right tabular-nums">5.0000</td>
+<td class="py-2 px-3 text-right tabular-nums">15</td>
+<td class="py-2 px-3 text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-error-container text-on-error-container text-label-md font-label-md">採購逾期</span>
+</td>
+<td class="py-2 px-3 text-right">
+<button class="bg-primary-container hover:bg-secondary text-on-primary text-label-md font-label-md px-3.5 py-1.5 rounded-lg transition-colors duration-150" onclick="createDraftPO('BP-010 LED一體化車頭燈', this)" type="button">開採購單</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors duration-150 h-10">
+<td class="py-2 px-3 font-title-md text-title-md">BP-005 變速指撥控制器</td>
+<td class="py-2 px-3 text-right tabular-nums">61</td>
+<td class="py-2 px-3 text-right">
+<input class="w-24 h-8 px-2 text-right tabular-nums text-body-sm font-body-sm bg-surface-container-lowest border border-outline-variant rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary" min="1" type="number" value="61"/>
+</td>
+<td class="py-2 px-3 text-right tabular-nums">14.0000</td>
+<td class="py-2 px-3 text-right tabular-nums">14</td>
+<td class="py-2 px-3 text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-error-container text-on-error-container text-label-md font-label-md">採購逾期</span>
+</td>
+<td class="py-2 px-3 text-right">
+<button class="bg-primary-container hover:bg-secondary text-on-primary text-label-md font-label-md px-3.5 py-1.5 rounded-lg transition-colors duration-150" onclick="createDraftPO('BP-005 變速指撥控制器', this)" type="button">開採購單</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors duration-150 h-10">
+<td class="py-2 px-3 font-title-md text-title-md">BP-009 發電機前花轂總成</td>
+<td class="py-2 px-3 text-right tabular-nums">27</td>
+<td class="py-2 px-3 text-right">
+<input class="w-24 h-8 px-2 text-right tabular-nums text-body-sm font-body-sm bg-surface-container-lowest border border-outline-variant rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary" min="1" type="number" value="27"/>
+</td>
+<td class="py-2 px-3 text-right tabular-nums">23.3333</td>
+<td class="py-2 px-3 text-right tabular-nums">25</td>
+<td class="py-2 px-3 text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-error-container text-on-error-container text-label-md font-label-md">採購逾期</span>
+</td>
+<td class="py-2 px-3 text-right">
+<button class="bg-primary-container hover:bg-secondary text-on-primary text-label-md font-label-md px-3.5 py-1.5 rounded-lg transition-colors duration-150" onclick="createDraftPO('BP-009 發電機前花轂總成', this)" type="button">開採購單</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors duration-150 h-10">
+<td class="py-2 px-3 font-title-md text-title-md">BP-001 前煞車線與套管</td>
+<td class="py-2 px-3 text-right tabular-nums">322</td>
+<td class="py-2 px-3 text-right">
+<input class="w-24 h-8 px-2 text-right tabular-nums text-body-sm font-body-sm bg-surface-container-lowest border border-outline-variant rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary" min="1" type="number" value="322"/>
+</td>
+<td class="py-2 px-3 text-right tabular-nums">5.4167</td>
+<td class="py-2 px-3 text-right tabular-nums">5</td>
+<td class="py-2 px-3 text-center text-on-surface-variant">—</td>
+<td class="py-2 px-3 text-right">
+<button class="bg-primary-container hover:bg-secondary text-on-primary text-label-md font-label-md px-3.5 py-1.5 rounded-lg transition-colors duration-150" onclick="createDraftPO('BP-001 前煞車線與套管', this)" type="button">開採購單</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors duration-150 h-10">
+<td class="py-2 px-3 font-title-md text-title-md">BP-002 內胎 26吋</td>
+<td class="py-2 px-3 text-right tabular-nums">565</td>
+<td class="py-2 px-3 text-right">
+<input class="w-24 h-8 px-2 text-right tabular-nums text-body-sm font-body-sm bg-surface-container-lowest border border-outline-variant rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary" min="1" type="number" value="565"/>
+</td>
+<td class="py-2 px-3 text-right tabular-nums">3.5000</td>
+<td class="py-2 px-3 text-right tabular-nums">3</td>
+<td class="py-2 px-3 text-center text-on-surface-variant">—</td>
+<td class="py-2 px-3 text-right">
+<button class="bg-primary-container hover:bg-secondary text-on-primary text-label-md font-label-md px-3.5 py-1.5 rounded-lg transition-colors duration-150" onclick="createDraftPO('BP-002 內胎 26吋', this)" type="button">開採購單</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex items-start gap-3">
+<span class="material-symbols-outlined text-primary-container mt-0.5" data-icon="info">info</span>
+<div>
+<h2 class="text-headline-sm font-headline-sm text-on-surface">採購單與收貨對單</h2>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-1">
+          草稿不改庫存，訂購數量可以改，儲存不會動庫存或在途。發出後按訂購數量增加在途，已發出的單只顯示數量。收貨把同等數量由在途轉成現貨，並寫一筆到貨流水。常規件對供應商 A，特殊訂購件對海外特約廠。
+        </p>
+</div>
+</section>
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4">
+<div class="flex items-center justify-between mb-3">
+<h2 class="text-headline-sm font-headline-sm text-on-surface">採購單列表</h2>
+<span class="text-label-md font-label-md text-on-surface-variant tabular-nums">共 2 筆採購單</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-y border-outline-variant text-label-md font-label-md text-on-surface-variant">
+<th class="py-2.5 px-3 font-semibold">採購單</th>
+<th class="py-2.5 px-3 font-semibold">零件</th>
+<th class="py-2.5 px-3 font-semibold">供應商</th>
+<th class="py-2.5 px-3 font-semibold text-right">訂購</th>
+<th class="py-2.5 px-3 font-semibold text-right">已收</th>
+<th class="py-2.5 px-3 font-semibold text-right">未收</th>
+<th class="py-2.5 px-3 font-semibold text-center">預計到貨</th>
+<th class="py-2.5 px-3 font-semibold text-center">狀態</th>
+<th class="py-2.5 px-3 font-semibold text-right">動作</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-body-sm font-body-sm text-on-surface" id="po-table-body">
+<tr class="hover:bg-surface-container-low transition-colors duration-150 h-12">
+<td class="py-2 px-3 font-title-md text-title-md tabular-nums">PO-20261202-01</td>
+<td class="py-2 px-3">BP-004 智能車鎖總成</td>
+<td class="py-2 px-3 text-on-surface-variant">海外特約廠</td>
+<td class="py-2 px-3 text-right">
+<div class="inline-flex items-center justify-end gap-1.5">
+<input class="w-20 h-8 px-2 text-right tabular-nums text-body-sm font-body-sm bg-surface-container-lowest border border-outline-variant rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary" min="1" type="number" value="126"/>
+<button class="bg-surface-container-lowest hover:bg-surface-container-low text-on-surface border border-outline-variant text-label-md font-label-md px-2.5 py-1.5 rounded-lg transition-colors duration-150" onclick="showToast('已儲存草稿 PO-20261202-01 訂購數量')" type="button">儲存</button>
+</div>
+</td>
+<td class="py-2 px-3 text-right tabular-nums">0</td>
+<td class="py-2 px-3 text-right tabular-nums">126</td>
+<td class="py-2 px-3 text-center tabular-nums">2026-12-23</td>
+<td class="py-2 px-3 text-center">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-label-md font-label-md">草稿</span>
+</td>
+<td class="py-2 px-3 text-right">
+<button class="bg-primary-container hover:bg-secondary text-on-primary text-label-md font-label-md px-3.5 py-1.5 rounded-lg transition-colors duration-150" onclick="showToast('已發出採購單 PO-20261202-01，在途庫存已增加')" type="button">發出</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors duration-150 h-12">
+<td class="py-2 px-3 font-title-md text-title-md tabular-nums">PO-20261202-02</td>
+<td class="py-2 px-3">BP-001 前煞車線與套管</td>
+<td class="py-2 px-3 text-on-surface-variant">供應商 A</td>
+<td class="py-2 px-3 text-right tabular-nums font-title-md text-title-md">322</td>
+<td class="py-2 px-3 text-right tabular-nums">0</td>
+<td class="py-2 px-3 text-right tabular-nums">322</td>
+<td class="py-2 px-3 text-center tabular-nums">2026-12-07</td>
+<td class="py-2 px-3 text-center">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant text-label-md font-label-md">已發出</span>
+</td>
+<td class="py-2 px-3 text-right">
+<div class="inline-flex items-center justify-end gap-1.5">
+<input class="w-20 h-8 px-2 text-right tabular-nums text-body-sm font-body-sm bg-surface-container-lowest border border-outline-variant rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary" max="322" min="1" type="number" value="322"/>
+<button class="bg-primary-container hover:bg-secondary text-on-primary text-label-md font-label-md px-3.5 py-1.5 rounded-lg transition-colors duration-150" onclick="showToast('已完成 PO-20261202-02 收貨對單，已轉為現貨')" type="button">收貨對單</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+<footer class="bg-surface-container-lowest border-t border-outline-variant w-full px-6 py-3 max-w-full mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+<span class="text-body-sm font-body-sm text-on-surface-variant">© 2024 自行車零件中央調度系統 · 即時庫存與站點調撥監控</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">系統狀態：正常運行</span>
+</footer>
+<div class="fixed bottom-6 right-6 z-50 hidden items-center gap-2 bg-inverse-surface text-inverse-on-surface px-4 py-2.5 rounded-lg shadow-lg text-body-sm font-body-sm" id="toast">
+<span class="material-symbols-outlined text-tertiary-fixed-dim text-[18px]" data-icon="check_circle">check_circle</span>
+<span id="toast-message"></span>
+</div>
+<script>
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msg = document.getElementById('toast-message');
+      msg.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3000);
+    }
+
+    function createDraftPO(partName, btn) {
+      const row = btn.closest('tr');
+      const qtyInput = row.querySelector('input[type="number"]');
+      const qty = qtyInput ? qtyInput.value : 1;
+      showToast(`已為「${partName}」建立草稿採購單（數量：${qty}）`);
+    }
+  </script>
+</body></html>

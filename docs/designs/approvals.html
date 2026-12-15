@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+
+<html class="light" lang="zh-Hant"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>單車零件調度 — 突發需求批核</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+TC:wght@400;500;600;700&amp;family=Noto+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary": "#00288e",
+            "secondary-fixed": "#dbe1ff",
+            "error": "#ba1a1a",
+            "tertiary-fixed": "#85f8c4",
+            "secondary-container": "#316bf3",
+            "outline-variant": "#c4c5d5",
+            "on-primary-fixed": "#001453",
+            "outline": "#757684",
+            "on-tertiary-fixed": "#002114",
+            "surface-dim": "#cbdbf5",
+            "on-error": "#ffffff",
+            "on-surface": "#0b1c30",
+            "surface-tint": "#3755c3",
+            "on-secondary-fixed-variant": "#003ea8",
+            "on-tertiary": "#ffffff",
+            "tertiary": "#003d28",
+            "surface": "#f8f9ff",
+            "on-secondary-fixed": "#00174b",
+            "on-primary": "#ffffff",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed-variant": "#173bab",
+            "surface-variant": "#d3e4fe",
+            "primary-fixed": "#dde1ff",
+            "surface-container-lowest": "#ffffff",
+            "inverse-primary": "#b8c4ff",
+            "surface-container-highest": "#d3e4fe",
+            "on-tertiary-fixed-variant": "#005137",
+            "on-tertiary-container": "#5bcf9e",
+            "on-secondary-container": "#fefcff",
+            "on-surface-variant": "#444653",
+            "surface-container-low": "#eff4ff",
+            "background": "#f8f9ff",
+            "tertiary-container": "#00563a",
+            "on-primary-container": "#a8b8ff",
+            "on-error-container": "#93000a",
+            "secondary": "#0051d5",
+            "inverse-surface": "#213145",
+            "tertiary-fixed-dim": "#68dba9",
+            "surface-container-high": "#dce9ff",
+            "surface-container": "#e5eeff",
+            "on-background": "#0b1c30",
+            "primary-fixed-dim": "#b8c4ff",
+            "secondary-fixed-dim": "#b4c5ff",
+            "surface-bright": "#f8f9ff",
+            "primary-container": "#1e40af",
+            "inverse-on-surface": "#eaf1ff",
+            "error-container": "#ffdad6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-md": "0.75rem",
+            "space-xl": "1.5rem",
+            "gutter": "1rem",
+            "margin": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1rem"
+          },
+          "fontFamily": {
+            "body-sm": ["Inter", "Noto Sans TC"],
+            "label-md": ["Inter", "Noto Sans TC"],
+            "kpi-value": ["Inter", "Noto Sans TC"],
+            "label-sm": ["Inter", "Noto Sans TC"],
+            "body-md": ["Inter", "Noto Sans TC"],
+            "headline-lg": ["Noto Sans", "Noto Sans TC"],
+            "title-md": ["Noto Sans", "Noto Sans TC"],
+            "headline-sm": ["Noto Sans", "Noto Sans TC"],
+            "headline-md": ["Noto Sans", "Noto Sans TC"],
+            "label-lg": ["Inter", "Noto Sans TC"]
+          },
+          "fontSize": {
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "kpi-value": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "title-md": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "headline-sm": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-lg": ["13px", { "lineHeight": "18px", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md min-h-screen flex flex-col">
+<!-- Sticky Top Navigation Bar -->
+<header class="sticky top-0 z-50 flex justify-between items-center w-full h-14 px-6 max-w-full mx-auto bg-surface-container-lowest shadow-sm">
+<div class="flex items-center gap-6">
+<!-- Brand -->
+<a class="flex items-center gap-2.5 shrink-0" href="/dispatch">
+<div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined" style="font-size: 20px;">pedal_bike</span>
+</div>
+<span class="font-headline-md text-headline-md font-bold tracking-tight text-on-surface">單車零件調度</span>
+</a>
+<!-- Navigation Links -->
+<nav aria-label="主導覽" class="hidden md:flex items-center gap-1 h-14">
+<a class="px-3 py-1.5 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="/dispatch">調度</a>
+<a aria-current="page" class="px-3 h-full flex items-center font-label-lg text-label-lg text-primary font-bold border-b-2 border-primary transition-colors duration-150" href="/approvals">批核</a>
+<a class="px-3 py-1.5 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="/products">商品</a>
+<a class="px-3 py-1.5 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="/procurement">採購</a>
+<a class="px-3 py-1.5 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="/procurement-reports">採購報表</a>
+<a class="px-3 py-1.5 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="/station-inventory">站點庫存</a>
+<a class="px-3 py-1.5 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="/station-registration">站點登記</a>
+</nav>
+</div>
+<!-- Right: Dispatcher Identity & Timestamp -->
+<div class="flex items-center gap-4 shrink-0">
+<div class="hidden sm:flex items-center gap-1.5 text-on-surface-variant font-label-md text-label-md tabular-nums">
+<span class="material-symbols-outlined text-on-surface-variant" style="font-size: 16px;">schedule</span>
+<span>2026-12-02（香港時間）</span>
+</div>
+<div class="h-4 w-px bg-outline-variant hidden sm:block"></div>
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-full bg-surface-container-high flex items-center justify-center text-primary font-label-sm text-label-sm">
+          張
+        </div>
+<span class="font-label-lg text-label-lg text-on-surface">張調度員</span>
+</div>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="flex-1 w-full max-w-7xl mx-auto px-4 md:px-6 py-6 space-y-4">
+<!-- Page Intro Card -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 md:p-5">
+<h1 class="font-headline-lg text-headline-lg text-on-surface">突發需求批核</h1>
+<p class="mt-1 font-body-md text-body-md text-on-surface-variant">
+        每筆申請獨立審。站點互調會列出這款零件各站現貨，並建議由現貨最多的其他站補上回差額。
+      </p>
+</section>
+<!-- Surge Approval Queue Container -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<!-- Section Header -->
+<div class="flex items-center justify-between px-4 md:px-5 py-3.5 bg-surface-container-low border-b border-outline-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" style="font-size: 20px;">notifications_active</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">突發需求審批</h2>
+</div>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-md text-label-md tabular-nums">
+          11 筆待審
+        </span>
+</div>
+<!-- Queue List -->
+<div class="divide-y divide-outline-variant">
+<!-- Featured Card: REQ-20261202-005 -->
+<article class="p-4 md:p-5 space-y-4" data-request-id="REQ-20261202-005">
+<!-- Card Header -->
+<div class="flex flex-wrap items-center justify-between gap-2">
+<span class="font-mono font-title-md text-title-md text-primary font-bold tracking-tight">REQ-20261202-005</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-secondary-fixed-variant font-label-md text-label-md">
+<span class="material-symbols-outlined" style="font-size: 14px;">sync_alt</span>
+              待補發，可登記站點互調
+            </span>
+</div>
+<!-- Request Summary -->
+<p class="font-body-md text-body-md text-on-surface font-medium">
+            沙田站 Kiosk #01 申請 <span class="font-mono text-primary">BP-004</span> 智能車鎖總成 <span class="tabular-nums font-semibold">15</span> 件；站點日均 <span class="tabular-nums font-semibold">1</span>
+</p>
+<!-- Trigger & Risk Box -->
+<div class="bg-error-container/30 border border-error/30 rounded-lg p-3 space-y-1.5">
+<div class="flex items-start gap-2 font-body-sm text-body-sm text-on-surface">
+<span class="material-symbols-outlined text-on-surface-variant shrink-0 mt-0.5" style="font-size: 16px;">info</span>
+<span>觸發原因：申請量超過站點日均 200%、申請量佔實質可用 100%</span>
+</div>
+<div class="flex items-start gap-2 font-body-sm text-body-sm text-error">
+<span class="material-symbols-outlined text-error shrink-0 mt-0.5" style="font-size: 16px;">warning</span>
+<span>風險提示：若全額發放 15 件，中央倉實質可用 15 將被抽盡。</span>
+</div>
+</div>
+<!-- Recommendation Line -->
+<div class="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-primary" style="font-size: 16px;">lightbulb</span>
+<span>建議數據：建議首批 <strong class="text-on-surface tabular-nums">2</strong>，差額 <strong class="text-on-surface tabular-nums">13</strong>。</span>
+</div>
+<!-- Approval Action Row -->
+<div class="flex flex-wrap items-end gap-3 pt-1">
+<div class="w-32">
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1" for="qty-005">批准數量</label>
+<input class="w-full h-9 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-body-md text-body-md tabular-nums focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary" id="qty-005" min="0" type="number" value="2"/>
+</div>
+<button class="h-9 px-3.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-label-lg text-label-lg hover:bg-surface-container-low transition-colors duration-150" onclick="adoptSuggestion('qty-005', 2)" type="button">
+              採納建議
+            </button>
+<button class="h-9 px-4 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-secondary transition-colors duration-150" onclick="approveRequest(this, 'REQ-20261202-005')" type="button">
+              批准
+            </button>
+</div>
+<!-- Inter-Station Transfer Sub-panel -->
+<div class="mt-4 bg-surface-container-low border border-outline-variant rounded-xl p-4 space-y-4">
+<div class="flex items-center justify-between">
+<h3 class="font-title-md text-title-md text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary" style="font-size: 18px;">swap_horiz</span>
+                站點互調登記
+              </h3>
+<span class="font-label-md text-label-md text-on-surface-variant">BP-004 各站現貨</span>
+</div>
+<!-- Mini Holdings Table -->
+<div class="overflow-x-auto bg-surface-container-lowest border border-outline-variant rounded-lg">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant">
+<th class="px-3 py-2 font-label-md text-label-md text-on-surface-variant">站點</th>
+<th class="px-3 py-2 font-label-md text-label-md text-on-surface-variant">區域</th>
+<th class="px-3 py-2 font-label-md text-label-md text-on-surface-variant text-right">現貨</th>
+<th class="px-3 py-2 font-label-md text-label-md text-on-surface-variant">角色</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant font-body-sm text-body-sm">
+<tr class="hover:bg-surface-container-low/60">
+<td class="px-3 py-2 text-on-surface font-medium">KIOSK-ST01 沙田站 Kiosk #01</td>
+<td class="px-3 py-2 text-on-surface-variant">沙田區</td>
+<td class="px-3 py-2 text-on-surface text-right tabular-nums font-semibold">7</td>
+<td class="px-3 py-2">
+<span class="inline-flex px-2 py-0.5 rounded-full bg-surface-container-high text-on-secondary-fixed-variant font-label-sm text-label-sm">申請站</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low/60">
+<td class="px-3 py-2 text-on-surface font-medium">KIOSK-YL05 元朗站 Kiosk #05</td>
+<td class="px-3 py-2 text-on-surface-variant">元朗區</td>
+<td class="px-3 py-2 text-on-surface text-right tabular-nums font-semibold">6</td>
+<td class="px-3 py-2">
+<span class="inline-flex px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm">建議來源</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Suggestion Banner -->
+<div class="flex flex-wrap items-center justify-between gap-3 bg-surface-container-lowest border border-outline-variant rounded-lg px-3.5 py-2.5">
+<p class="font-body-sm text-body-sm text-on-surface">
+                建議由 <strong class="text-primary">元朗站 Kiosk #05</strong> 調 <strong class="tabular-nums">6</strong> 件到 <strong class="text-primary">沙田站 Kiosk #01</strong>（差額 13，來源現貨 6）。
+              </p>
+<button class="h-8 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-label-md text-label-md hover:bg-surface-container-low transition-colors duration-150 shrink-0" onclick="adoptTransferSuggestion()" type="button">
+                採用建議調度
+              </button>
+</div>
+<!-- 3-Column Transfer Form -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1" for="transfer-source">來源站</label>
+<select class="w-full h-9 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary" id="transfer-source">
+<option value="">選擇維修站</option>
+<option value="KIOSK-YL05">KIOSK-YL05 元朗站 Kiosk #05</option>
+<option value="KIOSK-ST01">KIOSK-ST01 沙田站 Kiosk #01</option>
+</select>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1" for="transfer-dest">目的站</label>
+<select class="w-full h-9 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary" id="transfer-dest">
+<option value="">選擇維修站</option>
+<option value="KIOSK-ST01">KIOSK-ST01 沙田站 Kiosk #01</option>
+<option value="KIOSK-YL05">KIOSK-YL05 元朗站 Kiosk #05</option>
+</select>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1" for="transfer-qty">數量</label>
+<input class="w-full h-9 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-body-sm text-body-sm tabular-nums placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary" id="transfer-qty" min="1" placeholder="由調度員填寫" type="number"/>
+</div>
+</div>
+</div>
+</article>
+<!-- Card 2: REQ-20261202-001 -->
+<article class="p-4 md:p-5 space-y-3" data-request-id="REQ-20261202-001">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<span class="font-mono font-title-md text-title-md text-primary font-bold tracking-tight">REQ-20261202-001</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface font-medium">
+            沙田站 Kiosk #01 申請 <span class="font-mono text-primary">BP-001</span> 前煞車線與套管 <span class="tabular-nums font-semibold">35</span> 件；站點日均 <span class="tabular-nums font-semibold">5</span>
+</p>
+<div class="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-primary" style="font-size: 16px;">lightbulb</span>
+<span>建議數據：建議首批 <strong class="text-on-surface tabular-nums">22</strong>，差額 <strong class="text-on-surface tabular-nums">13</strong>。</span>
+</div>
+<div class="flex flex-wrap items-end gap-3 pt-1">
+<div class="w-32">
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1" for="qty-001">批准數量</label>
+<input class="w-full h-9 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-body-md text-body-md tabular-nums focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary" id="qty-001" min="0" type="number" value="22"/>
+</div>
+<button class="h-9 px-3.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-label-lg text-label-lg hover:bg-surface-container-low transition-colors duration-150" onclick="adoptSuggestion('qty-001', 22)" type="button">
+              採納建議
+            </button>
+<button class="h-9 px-4 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-secondary transition-colors duration-150" onclick="approveRequest(this, 'REQ-20261202-001')" type="button">
+              批准
+            </button>
+</div>
+</article>
+<!-- Card 3: REQ-20261202-003 -->
+<article class="p-4 md:p-5 space-y-3" data-request-id="REQ-20261202-003">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<span class="font-mono font-title-md text-title-md text-primary font-bold tracking-tight">REQ-20261202-003</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface font-medium">
+            大埔站 Kiosk #03 申請 <span class="font-mono text-primary">BP-002</span> 內胎 26吋 <span class="tabular-nums font-semibold">40</span> 件；站點日均 <span class="tabular-nums font-semibold">4</span>
+</p>
+<div class="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-primary" style="font-size: 16px;">lightbulb</span>
+<span>建議數據：建議首批 <strong class="text-on-surface tabular-nums">18</strong>，差額 <strong class="text-on-surface tabular-nums">22</strong>。</span>
+</div>
+<div class="flex flex-wrap items-end gap-3 pt-1">
+<div class="w-32">
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1" for="qty-003">批准數量</label>
+<input class="w-full h-9 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-body-md text-body-md tabular-nums focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary" id="qty-003" min="0" type="number" value="18"/>
+</div>
+<button class="h-9 px-3.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-label-lg text-label-lg hover:bg-surface-container-low transition-colors duration-150" onclick="adoptSuggestion('qty-003', 18)" type="button">
+              採納建議
+            </button>
+<button class="h-9 px-4 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-secondary transition-colors duration-150" onclick="approveRequest(this, 'REQ-20261202-003')" type="button">
+              批准
+            </button>
+</div>
+</article>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="flex justify-between items-center w-full px-6 py-3 max-w-full mx-auto bg-surface-container-lowest border-t border-outline-variant">
+<span class="font-body-sm text-body-sm text-on-surface-variant">數字來自種子快照，時區 Asia/Hong_Kong</span>
+</footer>
+<script>
+    function adoptSuggestion(inputId, value) {
+      const input = document.getElementById(inputId);
+      if (input) {
+        input.value = value;
+        input.focus();
+      }
+    }
+
+    function adoptTransferSuggestion() {
+      const source = document.getElementById('transfer-source');
+      const dest = document.getElementById('transfer-dest');
+      const qty = document.getElementById('transfer-qty');
+      if (source) source.value = 'KIOSK-YL05';
+      if (dest) dest.value = 'KIOSK-ST01';
+      if (qty) qty.value = '6';
+    }
+
+    function approveRequest(button, reqId) {
+      button.disabled = true;
+      button.textContent = '已批准';
+      button.classList.remove('bg-primary-container', 'hover:bg-secondary');
+      button.classList.add('bg-tertiary-container', 'text-on-tertiary');
+    }
+  </script>
+</body></html>

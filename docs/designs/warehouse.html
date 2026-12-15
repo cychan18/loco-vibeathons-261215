@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+
+<html class="light" lang="zh-Hant"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>單車零件調度 — 站點庫存</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+TC:wght@400;500;600;700&amp;family=Noto+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-fixed-variant": "#173bab",
+            "surface-container-low": "#eff4ff",
+            "error": "#ba1a1a",
+            "on-tertiary-fixed-variant": "#005137",
+            "primary-fixed-dim": "#b8c4ff",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed": "#001453",
+            "surface-container": "#e5eeff",
+            "surface-container-lowest": "#ffffff",
+            "secondary-fixed": "#dbe1ff",
+            "error-container": "#ffdad6",
+            "surface-bright": "#f8f9ff",
+            "inverse-on-surface": "#eaf1ff",
+            "surface-variant": "#d3e4fe",
+            "secondary": "#0051d5",
+            "outline": "#757684",
+            "inverse-primary": "#b8c4ff",
+            "outline-variant": "#c4c5d5",
+            "on-background": "#0b1c30",
+            "secondary-fixed-dim": "#b4c5ff",
+            "inverse-surface": "#213145",
+            "on-primary": "#ffffff",
+            "primary-fixed": "#dde1ff",
+            "on-error-container": "#93000a",
+            "primary": "#00288e",
+            "secondary-container": "#316bf3",
+            "background": "#f8f9ff",
+            "surface": "#f8f9ff",
+            "primary-container": "#1e40af",
+            "on-tertiary": "#ffffff",
+            "on-tertiary-fixed": "#002114",
+            "surface-dim": "#cbdbf5",
+            "on-error": "#ffffff",
+            "on-primary-container": "#a8b8ff",
+            "surface-container-high": "#dce9ff",
+            "tertiary": "#003d28",
+            "on-tertiary-container": "#5bcf9e",
+            "tertiary-container": "#00563a",
+            "surface-tint": "#3755c3",
+            "tertiary-fixed": "#85f8c4",
+            "on-secondary-fixed-variant": "#003ea8",
+            "on-surface-variant": "#444653",
+            "tertiary-fixed-dim": "#68dba9",
+            "on-secondary-fixed": "#00174b",
+            "on-surface": "#0b1c30",
+            "surface-container-highest": "#d3e4fe",
+            "on-secondary-container": "#fefcff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-md": "0.75rem",
+            "space-xs": "0.25rem",
+            "space-xl": "1.5rem",
+            "gutter": "1rem",
+            "margin": "1.5rem",
+            "space-lg": "1rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "headline-sm": ["Noto Sans", "Noto Sans TC"],
+            "label-lg": ["Inter", "Noto Sans TC"],
+            "label-sm": ["Inter", "Noto Sans TC"],
+            "headline-lg": ["Noto Sans", "Noto Sans TC"],
+            "kpi-value": ["Inter", "Noto Sans TC"],
+            "body-sm": ["Inter", "Noto Sans TC"],
+            "title-md": ["Noto Sans", "Noto Sans TC"],
+            "headline-md": ["Noto Sans", "Noto Sans TC"],
+            "body-md": ["Inter", "Noto Sans TC"],
+            "label-md": ["Inter", "Noto Sans TC"]
+          },
+          "fontSize": {
+            "headline-sm": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "label-lg": ["13px", { "lineHeight": "18px", "fontWeight": "500" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "kpi-value": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "title-md": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col antialiased">
+<!-- Sticky Top Navigation Bar -->
+<header class="sticky top-0 z-50 flex justify-between items-center w-full h-14 px-6 max-w-full mx-auto bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-outline shadow-sm dark:shadow-none">
+<div class="flex items-center gap-8">
+<a class="flex items-center gap-2.5 text-on-surface dark:text-inverse-on-surface" href="/warehouse">
+<span class="material-symbols-outlined text-primary dark:text-inverse-primary" data-icon="pedal_bike">pedal_bike</span>
+<span class="font-headline-md text-headline-md font-bold tracking-tight">單車零件調度</span>
+</a>
+<nav aria-label="主要導覽" class="hidden md:flex items-center gap-1">
+<a class="px-3 py-1.5 rounded-lg font-body-md text-body-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="/dispatch">調度</a>
+<a class="px-3 py-1.5 rounded-lg font-body-md text-body-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="/approvals">批核</a>
+<a class="px-3 py-1.5 rounded-lg font-body-md text-body-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="/products">商品</a>
+<a class="px-3 py-1.5 rounded-lg font-body-md text-body-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="/procurement">採購</a>
+<a class="px-3 py-1.5 rounded-lg font-body-md text-body-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="/procurement-reports">採購報表</a>
+<a aria-current="page" class="px-3 py-1.5 font-body-md text-body-md text-primary dark:text-inverse-primary font-bold border-b-2 border-primary dark:border-inverse-primary pb-1 transition-colors duration-150" href="/warehouse">站點庫存</a>
+<a class="px-3 py-1.5 rounded-lg font-body-md text-body-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="/station-register">站點登記</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2 text-on-surface dark:text-inverse-on-surface">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]" data-icon="person">person</span>
+<span class="font-label-lg text-label-lg">張調度員</span>
+</div>
+<span class="text-outline-variant">|</span>
+<span class="font-label-md text-label-md text-on-surface-variant tabular-nums">2026-12-02（香港時間）</span>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="flex-1 w-full max-w-[1440px] mx-auto px-6 py-6 flex flex-col gap-4">
+<!-- Filter & Overview Card -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4">
+<div class="flex flex-col gap-1 mb-4">
+<h1 class="font-headline-md text-headline-md text-on-surface">站點實倉庫存</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant">每列約等於該站此零件 7 日用量。這批數量唔計入中央倉雷達。維修核銷減本站現貨；到貨點收由中央倉調入本站。</p>
+</div>
+<div class="flex flex-wrap items-end justify-between gap-4">
+<div class="flex flex-wrap items-end gap-4">
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface-variant" for="searchInput">站點或零件</label>
+<div class="relative">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" data-icon="search">search</span>
+<input class="h-9 w-64 pl-9 pr-3 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary" id="searchInput" placeholder="編號或名稱" type="text"/>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface-variant" for="districtFilter">區域</label>
+<select class="h-9 w-44 px-3 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary" id="districtFilter">
+<option selected="" value="全部區域">全部區域</option>
+<option value="大埔區">大埔區</option>
+<option value="元朗區">元朗區</option>
+<option value="沙田區">沙田區</option>
+</select>
+</div>
+</div>
+<div class="flex items-center h-9 px-3 bg-surface-container-low border border-outline-variant rounded-lg">
+<span class="font-label-md text-label-md text-on-surface-variant tabular-nums" id="rowCount">11 / 11 列</span>
+</div>
+</div>
+</section>
+<!-- Sortable Station Inventory Table -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full border-collapse text-left">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant">
+<th class="px-4 py-2.5 font-label-md text-label-md text-on-surface-variant select-none" scope="col">
+<button class="sort-btn inline-flex items-center gap-1 hover:text-on-surface transition-colors duration-150" data-sort="station" type="button">
+<span>站點</span>
+<span class="sort-indicator text-primary font-bold">↑</span>
+</button>
+</th>
+<th class="px-4 py-2.5 font-label-md text-label-md text-on-surface-variant select-none" scope="col">
+<button class="sort-btn inline-flex items-center gap-1 hover:text-on-surface transition-colors duration-150" data-sort="district" type="button">
+<span>區域</span>
+<span class="sort-indicator text-outline"></span>
+</button>
+</th>
+<th class="px-4 py-2.5 font-label-md text-label-md text-on-surface-variant select-none" scope="col">
+<button class="sort-btn inline-flex items-center gap-1 hover:text-on-surface transition-colors duration-150" data-sort="part" type="button">
+<span>零件</span>
+<span class="sort-indicator text-outline"></span>
+</button>
+</th>
+<th class="px-4 py-2.5 font-label-md text-label-md text-on-surface-variant text-right select-none" scope="col">
+<button class="sort-btn inline-flex items-center justify-end gap-1 ml-auto hover:text-on-surface transition-colors duration-150" data-sort="stock" type="button">
+<span>實倉</span>
+<span class="sort-indicator text-outline"></span>
+</button>
+</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant" id="inventoryTableBody">
+<!-- Rows populated by script -->
+</tbody>
+</table>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-lowest dark:bg-inverse-surface border-t border-outline-variant dark:border-outline flex justify-between items-center w-full px-6 py-3 max-w-full mx-auto">
+<span class="font-body-sm text-body-sm text-on-surface-variant dark:text-surface-variant">© 2024 自行車零件中央調度系統 · 即時庫存與站點調撥監控</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant dark:text-surface-variant">v2.4.0</span>
+</footer>
+<script>
+    const inventoryData = [
+      { station: "KIOSK-MOS04 馬鞍山 Kiosk #04", district: "沙田區", part: "BP-005 變速指撥控制器 (Shifter Grip 3-Speed)", stock: 5 },
+      { station: "KIOSK-ST01 沙田站 Kiosk #01", district: "沙田區", part: "BP-001 前煞車線與套管 (Brake Cable)", stock: 21 },
+      { station: "KIOSK-ST01 沙田站 Kiosk #01", district: "沙田區", part: "BP-002 內胎 26吋 (Inner Tube 26\")", stock: 28 },
+      { station: "KIOSK-ST01 沙田站 Kiosk #01", district: "沙田區", part: "BP-004 智能車鎖總成 (Smart Lock Assembly)", stock: 7 },
+      { station: "KIOSK-ST01 沙田站 Kiosk #01", district: "沙田區", part: "BP-007 高精密軸承中軸 (Bottom Bracket BB)", stock: 4 },
+      { station: "KIOSK-TP03 大埔站 Kiosk #03", district: "大埔區", part: "BP-002 內胎 26吋 (Inner Tube 26\")", stock: 35 },
+      { station: "KIOSK-TP03 大埔站 Kiosk #03", district: "大埔區", part: "BP-007 高精密軸承中軸 (Bottom Bracket BB)", stock: 4 },
+      { station: "KIOSK-TW02 大圍站 Kiosk #02", district: "沙田區", part: "BP-001 前煞車線與套管 (Brake Cable)", stock: 18 },
+      { station: "KIOSK-TW02 大圍站 Kiosk #02", district: "沙田區", part: "BP-010 LED一體化車頭燈 (Integrated Headlight)", stock: 6 },
+      { station: "KIOSK-YL05 元朗站 Kiosk #05", district: "元朗區", part: "BP-004 智能車鎖總成 (Smart Lock Assembly)", stock: 6 },
+      { station: "KIOSK-YL05 元朗站 Kiosk #05", district: "元朗區", part: "BP-010 LED一體化車頭燈 (Integrated Headlight)", stock: 6 }
+    ];
+
+    let sortKey = "station";
+    let sortAsc = true;
+
+    const searchInput = document.getElementById("searchInput");
+    const districtFilter = document.getElementById("districtFilter");
+    const tableBody = document.getElementById("inventoryTableBody");
+    const rowCount = document.getElementById("rowCount");
+    const sortButtons = document.querySelectorAll(".sort-btn");
+
+    function renderTable() {
+      const query = searchInput.value.trim().toLowerCase();
+      const district = districtFilter.value;
+
+      const filtered = inventoryData.filter(item => {
+        const matchesDistrict = district === "全部區域" || item.district === district;
+        const matchesQuery =
+          !query ||
+          item.station.toLowerCase().includes(query) ||
+          item.part.toLowerCase().includes(query);
+        return matchesDistrict && matchesQuery;
+      });
+
+      filtered.sort((a, b) => {
+        let valA = a[sortKey];
+        let valB = b[sortKey];
+        if (typeof valA === "number" && typeof valB === "number") {
+          return sortAsc ? valA - valB : valB - valA;
+        }
+        return sortAsc
+          ? String(valA).localeCompare(String(valB), "zh-Hant")
+          : String(valB).localeCompare(String(valA), "zh-Hant");
+      });
+
+      rowCount.textContent = `${filtered.length} / ${inventoryData.length} 列`;
+
+      if (filtered.length === 0) {
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="4" class="px-4 py-8 text-center font-body-sm text-body-sm text-on-surface-variant">
+              找不到符合條件的站點或零件庫存紀錄
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tableBody.innerHTML = filtered.map(item => `
+        <tr class="h-10 hover:bg-surface-container-low transition-colors duration-150">
+          <td class="px-4 py-2 font-body-sm text-body-sm text-on-surface whitespace-nowrap">${item.station}</td>
+          <td class="px-4 py-2 font-body-sm text-body-sm text-on-surface-variant whitespace-nowrap">${item.district}</td>
+          <td class="px-4 py-2 font-body-sm text-body-sm text-on-surface">${item.part}</td>
+          <td class="px-4 py-2 font-title-md text-title-md text-on-surface text-right tabular-nums whitespace-nowrap">${item.stock}</td>
+        </tr>
+      `).join("");
+    }
+
+    sortButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.sort;
+        if (sortKey === key) {
+          sortAsc = !sortAsc;
+        } else {
+          sortKey = key;
+          sortAsc = true;
+        }
+
+        sortButtons.forEach(b => {
+          const indicator = b.querySelector(".sort-indicator");
+          if (b.dataset.sort === sortKey) {
+            indicator.textContent = sortAsc ? "↑" : "↓";
+            indicator.className = "sort-indicator text-primary font-bold";
+          } else {
+            indicator.textContent = "";
+            indicator.className = "sort-indicator text-outline";
+          }
+        });
+
+        renderTable();
+      });
+    });
+
+    searchInput.addEventListener("input", renderTable);
+    districtFilter.addEventListener("change", renderTable);
+
+    renderTable();
+  </script>
+</body></html>

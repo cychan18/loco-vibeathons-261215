@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+
+<html class="light" lang="zh-Hant"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>單車零件調度 - 中央倉</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+TC:wght@400;500;600;700&amp;family=Noto+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-error-container": "#93000a",
+            "background": "#f8f9ff",
+            "inverse-primary": "#b8c4ff",
+            "on-primary": "#ffffff",
+            "on-primary-fixed-variant": "#173bab",
+            "surface-tint": "#3755c3",
+            "tertiary-fixed": "#85f8c4",
+            "on-tertiary-container": "#5bcf9e",
+            "inverse-surface": "#213145",
+            "surface-bright": "#f8f9ff",
+            "on-tertiary-fixed-variant": "#005137",
+            "surface-variant": "#d3e4fe",
+            "secondary-container": "#316bf3",
+            "surface-container-high": "#dce9ff",
+            "surface-dim": "#cbdbf5",
+            "primary-container": "#1e40af",
+            "surface-container": "#e5eeff",
+            "on-primary-container": "#a8b8ff",
+            "error": "#ba1a1a",
+            "primary-fixed": "#dde1ff",
+            "surface-container-low": "#eff4ff",
+            "surface-container-lowest": "#ffffff",
+            "surface": "#f8f9ff",
+            "tertiary-container": "#00563a",
+            "outline-variant": "#c4c5d5",
+            "tertiary-fixed-dim": "#68dba9",
+            "error-container": "#ffdad6",
+            "secondary-fixed": "#dbe1ff",
+            "on-error": "#ffffff",
+            "on-tertiary-fixed": "#002114",
+            "outline": "#757684",
+            "tertiary": "#003d28",
+            "on-secondary-container": "#fefcff",
+            "on-surface": "#0b1c30",
+            "on-background": "#0b1c30",
+            "surface-container-highest": "#d3e4fe",
+            "secondary": "#0051d5",
+            "on-tertiary": "#ffffff",
+            "on-surface-variant": "#444653",
+            "primary": "#00288e",
+            "primary-fixed-dim": "#b8c4ff",
+            "on-primary-fixed": "#001453",
+            "on-secondary-fixed-variant": "#003ea8",
+            "inverse-on-surface": "#eaf1ff",
+            "secondary-fixed-dim": "#b4c5ff",
+            "on-secondary": "#ffffff",
+            "on-secondary-fixed": "#00174b"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "gutter": "1rem",
+            "space-md": "0.75rem",
+            "space-lg": "1rem",
+            "space-xl": "1.5rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "label-sm": ["Inter", "Noto Sans TC", "sans-serif"],
+            "headline-md": ["Noto Sans", "Noto Sans TC", "sans-serif"],
+            "body-md": ["Inter", "Noto Sans TC", "sans-serif"],
+            "headline-sm": ["Noto Sans", "Noto Sans TC", "sans-serif"],
+            "body-sm": ["Inter", "Noto Sans TC", "sans-serif"],
+            "kpi-value": ["Inter", "Noto Sans TC", "sans-serif"],
+            "label-md": ["Inter", "Noto Sans TC", "sans-serif"],
+            "title-md": ["Noto Sans", "Noto Sans TC", "sans-serif"],
+            "headline-lg": ["Noto Sans", "Noto Sans TC", "sans-serif"],
+            "label-lg": ["Inter", "Noto Sans TC", "sans-serif"]
+          },
+          "fontSize": {
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-sm": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "kpi-value": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "title-md": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-lg": ["13px", { "lineHeight": "18px", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .status-warning-badge {
+      background-color: #FFFBEB;
+      color: #D97706;
+    }
+    .status-warning-bar {
+      background-color: #D97706;
+    }
+    .status-urgent-badge {
+      background-color: #FEF2F2;
+      color: #DC2626;
+    }
+    .status-urgent-bar {
+      background-color: #DC2626;
+    }
+    .status-healthy-badge {
+      background-color: #ECFDF5;
+      color: #059669;
+    }
+    .status-healthy-bar {
+      background-color: #059669;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md min-h-screen flex flex-col">
+<!-- Header (粘性頂欄 SiteHeader) -->
+<header class="sticky top-0 z-50 flex justify-between items-center w-full h-14 px-6 max-w-full mx-auto bg-surface-container-lowest border-b border-outline-variant shadow-sm">
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2.5">
+<div class="flex items-center justify-center w-8 h-8 rounded-lg bg-primary-container text-on-primary">
+<span class="material-symbols-outlined text-[18px]">pedal_bike</span>
+</div>
+<h1 class="font-headline-md text-headline-md text-on-surface font-bold tracking-tight whitespace-nowrap">單車零件調度</h1>
+</div>
+<nav aria-label="主導覽" class="hidden lg:flex items-center gap-1">
+<a class="px-3 py-1.5 rounded-lg font-label-lg text-label-lg font-semibold bg-[#eff4ff] text-[#00288e] whitespace-nowrap" href="#">調度</a>
+<a class="px-3 py-1.5 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors whitespace-nowrap" href="#">批核</a>
+<a class="px-3 py-1.5 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors whitespace-nowrap" href="#">商品</a>
+<a class="px-3 py-1.5 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors whitespace-nowrap" href="#">採購</a>
+<a class="px-3 py-1.5 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors whitespace-nowrap" href="#">採購報表</a>
+<a class="px-3 py-1.5 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors whitespace-nowrap" href="#">站點庫存</a>
+<a class="px-3 py-1.5 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors whitespace-nowrap" href="#">站點登記</a>
+</nav>
+</div>
+<div class="flex items-center gap-6 font-label-lg text-label-lg text-on-surface-variant">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-primary">badge</span>
+<span class="text-on-surface font-medium whitespace-nowrap">張調度員</span>
+</div>
+<div class="h-4 w-px bg-outline-variant"></div>
+<div class="flex items-center gap-1.5 tabular-nums whitespace-nowrap">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">schedule</span>
+<span>2026-12-02（香港時間）</span>
+</div>
+</div>
+</header>
+<!-- Main Workbench Canvas -->
+<main class="flex-1 w-full max-w-[1600px] mx-auto px-6 py-5 space-y-5">
+<!-- Page Header -->
+<section aria-label="頁面標題" class="space-y-1">
+<h2 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">中央倉</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">庫存健康同今日要處理的數字。待審突發去批核頁。要補貨的零件在表內按開採購單，到採購頁填數量同收貨。</p>
+</section>
+<!-- KPI 列（三塊並排狀態卡） -->
+<section aria-label="關鍵績效指標">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<!-- Card 1: 缺貨高危 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex items-center justify-between">
+<div>
+<p class="font-label-md text-label-md text-on-surface-variant mb-1">缺貨高危</p>
+<div class="flex items-baseline gap-2.5">
+<span class="font-kpi-value text-kpi-value text-error tabular-nums">3</span>
+<span class="font-label-md text-label-md px-2 py-0.5 rounded-full status-urgent-badge font-semibold">緊急</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-error-container flex items-center justify-center text-error">
+<span class="material-symbols-outlined">warning</span>
+</div>
+</div>
+<!-- Card 2: 待審突發 (clickable) -->
+<a class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex items-center justify-between hover:border-primary transition-colors group" href="#">
+<div>
+<p class="font-label-md text-label-md text-on-surface-variant mb-1">待審突發</p>
+<div class="flex items-baseline gap-2.5">
+<span class="font-kpi-value text-kpi-value text-on-surface tabular-nums">11</span>
+<span class="font-label-md text-label-md text-primary group-hover:underline font-medium flex items-center gap-0.5">
+打開批核
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">pending_actions</span>
+</div>
+</a>
+<!-- Card 3: 在途品項 (clickable) -->
+<a class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex items-center justify-between hover:border-primary transition-colors group" href="#">
+<div>
+<p class="font-label-md text-label-md text-on-surface-variant mb-1">在途品項</p>
+<div class="flex items-baseline gap-2.5">
+<span class="font-kpi-value text-kpi-value text-on-surface tabular-nums">3</span>
+<span class="font-label-md text-label-md text-primary group-hover:underline font-medium flex items-center gap-0.5">
+打開採購
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">local_shipping</span>
+</div>
+</a>
+</div>
+<!-- 卡片下方一行摘要文字 -->
+<div class="mt-2.5 flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">analytics</span>
+<span class="tabular-nums">緊急 3、警戒 4、正常 3</span>
+</div>
+</section>
+<!-- 模組一 庫存雷達（全寬表格區） -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<div class="px-4 py-3.5 border-b border-outline-variant flex flex-wrap items-center justify-between gap-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">radar</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">庫存健康與補貨雷達</h2>
+</div>
+<!-- 篩選分頁 -->
+<div class="flex items-center gap-1.5 bg-surface-container-low p-1 rounded-lg border border-outline-variant" id="radar-filters">
+<button class="filter-tab px-3 py-1 rounded font-label-md text-label-md bg-primary-container text-on-primary transition-colors" data-filter="all" type="button">全部</button>
+<button class="filter-tab px-3 py-1 rounded font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-filter="special" type="button">僅看特殊訂購件</button>
+<button class="filter-tab px-3 py-1 rounded font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-filter="critical" type="button">僅看高危/需補貨</button>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant font-label-md text-label-md text-on-surface-variant">
+<th class="py-2.5 px-4 font-semibold">零件</th>
+<th class="py-2.5 px-3 text-right font-semibold">實體現存</th>
+<th class="py-2.5 px-3 text-right font-semibold">站點總請求</th>
+<th class="py-2.5 px-3 text-right font-semibold">實質可用</th>
+<th class="py-2.5 px-3 text-right font-semibold">安全存量</th>
+<th class="py-2.5 px-3 text-right font-semibold">再訂購點</th>
+<th class="py-2.5 px-4 font-semibold w-52">健康度</th>
+<th class="py-2.5 px-4 text-center font-semibold">狀態</th>
+<th class="py-2.5 px-4 text-right font-semibold">動作</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant font-body-sm text-body-sm" id="radar-tbody">
+<!-- Row 1: BP-004 -->
+<tr class="hover:bg-surface-container-low transition-colors h-10" data-status="urgent" data-type="special">
+<td class="py-2 px-4">
+<div class="flex items-center gap-2">
+<span class="font-semibold text-on-surface tabular-nums">BP-004</span>
+<span class="text-on-surface">智能車鎖總成</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container text-primary border border-outline-variant">特殊訂購</span>
+</div>
+</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface">40</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface">25</td>
+<td class="py-2 px-3 text-right tabular-nums font-semibold text-error">15</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface-variant">36</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface-variant">110</td>
+<td class="py-2 px-4">
+<div class="flex items-center gap-2.5">
+<div class="flex-1 h-1.5 bg-outline-variant/40 rounded-full overflow-hidden">
+<div class="h-full status-urgent-bar rounded-full" style="width: 13.6%"></div>
+</div>
+<span class="tabular-nums font-medium text-on-surface w-11 text-right">0.136</span>
+</div>
+</td>
+<td class="py-2 px-4 text-center">
+<span class="inline-block font-label-md text-label-md px-2 py-0.5 rounded-full status-urgent-badge">緊急</span>
+</td>
+<td class="py-2 px-4 text-right">
+<button class="px-2.5 py-1 rounded bg-primary-container hover:bg-secondary text-on-primary font-label-md text-label-md transition-colors whitespace-nowrap" type="button">開採購單</button>
+</td>
+</tr>
+<!-- Row 2: BP-007 -->
+<tr class="hover:bg-surface-container-low transition-colors h-10" data-status="urgent" data-type="special">
+<td class="py-2 px-4">
+<div class="flex items-center gap-2">
+<span class="font-semibold text-on-surface tabular-nums">BP-007</span>
+<span class="text-on-surface">高精密軸承中軸</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container text-primary border border-outline-variant">特殊訂購</span>
+</div>
+</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface">18</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface">12</td>
+<td class="py-2 px-3 text-right tabular-nums font-semibold text-error">6</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface-variant">19</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface-variant">55</td>
+<td class="py-2 px-4">
+<div class="flex items-center gap-2.5">
+<div class="flex-1 h-1.5 bg-outline-variant/40 rounded-full overflow-hidden">
+<div class="h-full status-urgent-bar rounded-full" style="width: 10.9%"></div>
+</div>
+<span class="tabular-nums font-medium text-on-surface w-11 text-right">0.109</span>
+</div>
+</td>
+<td class="py-2 px-4 text-center">
+<span class="inline-block font-label-md text-label-md px-2 py-0.5 rounded-full status-urgent-badge">緊急</span>
+</td>
+<td class="py-2 px-4 text-right">
+<button class="px-2.5 py-1 rounded bg-primary-container hover:bg-secondary text-on-primary font-label-md text-label-md transition-colors whitespace-nowrap" type="button">開採購單</button>
+</td>
+</tr>
+<!-- Row 3: BP-010 -->
+<tr class="hover:bg-surface-container-low transition-colors h-10" data-status="urgent" data-type="special">
+<td class="py-2 px-4">
+<div class="flex items-center gap-2">
+<span class="font-semibold text-on-surface tabular-nums">BP-010</span>
+<span class="text-on-surface">LED一體化車頭燈</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container text-primary border border-outline-variant">特殊訂購</span>
+</div>
+</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface">35</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface">20</td>
+<td class="py-2 px-3 text-right tabular-nums font-semibold text-error">15</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface-variant">26</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface-variant">71</td>
+<td class="py-2 px-4">
+<div class="flex items-center gap-2.5">
+<div class="flex-1 h-1.5 bg-outline-variant/40 rounded-full overflow-hidden">
+<div class="h-full status-urgent-bar rounded-full" style="width: 21.1%"></div>
+</div>
+<span class="tabular-nums font-medium text-on-surface w-11 text-right">0.211</span>
+</div>
+</td>
+<td class="py-2 px-4 text-center">
+<span class="inline-block font-label-md text-label-md px-2 py-0.5 rounded-full status-urgent-badge">緊急</span>
+</td>
+<td class="py-2 px-4 text-right">
+<button class="px-2.5 py-1 rounded bg-primary-container hover:bg-secondary text-on-primary font-label-md text-label-md transition-colors whitespace-nowrap" type="button">開採購單</button>
+</td>
+</tr>
+<!-- Row 4: BP-001 -->
+<tr class="hover:bg-surface-container-low transition-colors h-10" data-status="warning" data-type="standard">
+<td class="py-2 px-4">
+<div class="flex items-center gap-2">
+<span class="font-semibold text-on-surface tabular-nums">BP-001</span>
+<span class="text-on-surface">前煞車線與套管</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container-low text-on-surface-variant border border-outline-variant">標準件</span>
+</div>
+</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface">110</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface">45</td>
+<td class="py-2 px-3 text-right tabular-nums font-semibold text-on-surface">65</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface-variant">27</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface-variant">87</td>
+<td class="py-2 px-4">
+<div class="flex items-center gap-2.5">
+<div class="flex-1 h-1.5 bg-outline-variant/40 rounded-full overflow-hidden">
+<div class="h-full status-warning-bar rounded-full" style="width: 74.7%"></div>
+</div>
+<span class="tabular-nums font-medium text-on-surface w-11 text-right">0.747</span>
+</div>
+</td>
+<td class="py-2 px-4 text-center">
+<span class="inline-block font-label-md text-label-md px-2 py-0.5 rounded-full status-warning-badge">警戒</span>
+</td>
+<td class="py-2 px-4 text-right">
+<button class="px-2.5 py-1 rounded bg-primary-container hover:bg-secondary text-on-primary font-label-md text-label-md transition-colors whitespace-nowrap" type="button">開採購單</button>
+</td>
+</tr>
+<!-- Row 5: BP-002 -->
+<tr class="hover:bg-surface-container-low transition-colors h-10" data-status="warning" data-type="standard">
+<td class="py-2 px-4">
+<div class="flex items-center gap-2">
+<span class="font-semibold text-on-surface tabular-nums">BP-002</span>
+<span class="text-on-surface">內胎 26吋</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container-low text-on-surface-variant border border-outline-variant">標準件</span>
+</div>
+</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface">80</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface">60</td>
+<td class="py-2 px-3 text-right tabular-nums font-semibold text-on-surface">70</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface-variant">35</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface-variant">95</td>
+<td class="py-2 px-4">
+<div class="flex items-center gap-2.5">
+<div class="flex-1 h-1.5 bg-outline-variant/40 rounded-full overflow-hidden">
+<div class="h-full status-warning-bar rounded-full" style="width: 73.7%"></div>
+</div>
+<span class="tabular-nums font-medium text-on-surface w-11 text-right">0.737</span>
+</div>
+</td>
+<td class="py-2 px-4 text-center">
+<span class="inline-block font-label-md text-label-md px-2 py-0.5 rounded-full status-warning-badge">警戒</span>
+</td>
+<td class="py-2 px-4 text-right">
+<button class="px-2.5 py-1 rounded bg-primary-container hover:bg-secondary text-on-primary font-label-md text-label-md transition-colors whitespace-nowrap" type="button">開採購單</button>
+</td>
+</tr>
+<!-- Row 6: BP-005 -->
+<tr class="hover:bg-surface-container-low transition-colors h-10" data-status="warning" data-type="special">
+<td class="py-2 px-4">
+<div class="flex items-center gap-2">
+<span class="font-semibold text-on-surface tabular-nums">BP-005</span>
+<span class="text-on-surface">變速指撥控制器</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container text-primary border border-outline-variant">特殊訂購</span>
+</div>
+</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface">20</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface">15</td>
+<td class="py-2 px-3 text-right tabular-nums font-semibold text-on-surface">35</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface-variant">21</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface-variant">56</td>
+<td class="py-2 px-4">
+<div class="flex items-center gap-2.5">
+<div class="flex-1 h-1.5 bg-outline-variant/40 rounded-full overflow-hidden">
+<div class="h-full status-warning-bar rounded-full" style="width: 62.5%"></div>
+</div>
+<span class="tabular-nums font-medium text-on-surface w-11 text-right">0.625</span>
+</div>
+</td>
+<td class="py-2 px-4 text-center">
+<span class="inline-block font-label-md text-label-md px-2 py-0.5 rounded-full status-warning-badge">警戒</span>
+</td>
+<td class="py-2 px-4 text-right">
+<button class="px-2.5 py-1 rounded bg-primary-container hover:bg-secondary text-on-primary font-label-md text-label-md transition-colors whitespace-nowrap" type="button">開採購單</button>
+</td>
+</tr>
+<!-- Row 7: BP-009 -->
+<tr class="hover:bg-surface-container-low transition-colors h-10" data-status="warning" data-type="special">
+<td class="py-2 px-4">
+<div class="flex items-center gap-2">
+<span class="font-semibold text-on-surface tabular-nums">BP-009</span>
+<span class="text-on-surface">發電機前花轂總成</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container text-primary border border-outline-variant">特殊訂購</span>
+</div>
+</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface">15</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface">0</td>
+<td class="py-2 px-3 text-right tabular-nums font-semibold text-on-surface">35</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface-variant">17</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface-variant">55</td>
+<td class="py-2 px-4">
+<div class="flex items-center gap-2.5">
+<div class="flex-1 h-1.5 bg-outline-variant/40 rounded-full overflow-hidden">
+<div class="h-full status-warning-bar rounded-full" style="width: 63.6%"></div>
+</div>
+<span class="tabular-nums font-medium text-on-surface w-11 text-right">0.636</span>
+</div>
+</td>
+<td class="py-2 px-4 text-center">
+<span class="inline-block font-label-md text-label-md px-2 py-0.5 rounded-full status-warning-badge">警戒</span>
+</td>
+<td class="py-2 px-4 text-right">
+<button class="px-2.5 py-1 rounded bg-primary-container hover:bg-secondary text-on-primary font-label-md text-label-md transition-colors whitespace-nowrap" type="button">開採購單</button>
+</td>
+</tr>
+<!-- Row 8: BP-003 -->
+<tr class="hover:bg-surface-container-low transition-colors h-10" data-status="healthy" data-type="standard">
+<td class="py-2 px-4">
+<div class="flex items-center gap-2">
+<span class="font-semibold text-on-surface tabular-nums">BP-003</span>
+<span class="text-on-surface">外胎防刺加強版</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container-low text-on-surface-variant border border-outline-variant">標準件</span>
+</div>
+</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface">95</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface">0</td>
+<td class="py-2 px-3 text-right tabular-nums font-semibold text-on-surface">95</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface-variant">22</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface-variant">78</td>
+<td class="py-2 px-4">
+<div class="flex items-center gap-2.5">
+<div class="flex-1 h-1.5 bg-outline-variant/40 rounded-full overflow-hidden">
+<div class="h-full status-healthy-bar rounded-full" style="width: 100%"></div>
+</div>
+<span class="tabular-nums font-medium text-on-surface w-11 text-right">1.218</span>
+</div>
+</td>
+<td class="py-2 px-4 text-center">
+<span class="inline-block font-label-md text-label-md px-2 py-0.5 rounded-full status-healthy-badge">正常</span>
+</td>
+<td class="py-2 px-4 text-right text-on-surface-variant">—</td>
+</tr>
+<!-- Row 9: BP-006 -->
+<tr class="hover:bg-surface-container-low transition-colors h-10" data-status="healthy" data-type="standard">
+<td class="py-2 px-4">
+<div class="flex items-center gap-2">
+<span class="font-semibold text-on-surface tabular-nums">BP-006</span>
+<span class="text-on-surface">鏈條與防掉鏈套件</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container-low text-on-surface-variant border border-outline-variant">標準件</span>
+</div>
+</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface">55</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface">0</td>
+<td class="py-2 px-3 text-right tabular-nums font-semibold text-on-surface">55</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface-variant">12</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface-variant">36</td>
+<td class="py-2 px-4">
+<div class="flex items-center gap-2.5">
+<div class="flex-1 h-1.5 bg-outline-variant/40 rounded-full overflow-hidden">
+<div class="h-full status-healthy-bar rounded-full" style="width: 100%"></div>
+</div>
+<span class="tabular-nums font-medium text-on-surface w-11 text-right">1.528</span>
+</div>
+</td>
+<td class="py-2 px-4 text-center">
+<span class="inline-block font-label-md text-label-md px-2 py-0.5 rounded-full status-healthy-badge">正常</span>
+</td>
+<td class="py-2 px-4 text-right text-on-surface-variant">—</td>
+</tr>
+<!-- Row 10: BP-008 -->
+<tr class="hover:bg-surface-container-low transition-colors h-10" data-status="healthy" data-type="standard">
+<td class="py-2 px-4">
+<div class="flex items-center gap-2">
+<span class="font-semibold text-on-surface tabular-nums">BP-008</span>
+<span class="text-on-surface">腳踏板</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container-low text-on-surface-variant border border-outline-variant">標準件</span>
+</div>
+</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface">70</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface">0</td>
+<td class="py-2 px-3 text-right tabular-nums font-semibold text-on-surface">70</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface-variant">12</td>
+<td class="py-2 px-3 text-right tabular-nums text-on-surface-variant">37</td>
+<td class="py-2 px-4">
+<div class="flex items-center gap-2.5">
+<div class="flex-1 h-1.5 bg-outline-variant/40 rounded-full overflow-hidden">
+<div class="h-full status-healthy-bar rounded-full" style="width: 100%"></div>
+</div>
+<span class="tabular-nums font-medium text-on-surface w-11 text-right">1.892</span>
+</div>
+</td>
+<td class="py-2 px-4 text-center">
+<span class="inline-block font-label-md text-label-md px-2 py-0.5 rounded-full status-healthy-badge">正常</span>
+</td>
+<td class="py-2 px-4 text-right text-on-surface-variant">—</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="w-full px-6 py-3 bg-surface-container-lowest border-t border-outline-variant flex justify-between items-center font-label-sm text-label-sm text-on-surface-variant">
+<span>數字來自種子快照，時區 Asia/Hong_Kong</span>
+</footer>
+<script>
+    (function () {
+      const filterButtons = document.querySelectorAll('#radar-filters .filter-tab');
+      const rows = document.querySelectorAll('#radar-tbody tr');
+
+      filterButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const filter = btn.getAttribute('data-filter');
+
+          filterButtons.forEach(b => {
+            b.classList.remove('bg-primary-container', 'text-on-primary');
+            b.classList.add('text-on-surface-variant');
+          });
+          btn.classList.add('bg-primary-container', 'text-on-primary');
+          btn.classList.remove('text-on-surface-variant');
+
+          rows.forEach(row => {
+            const type = row.getAttribute('data-type');
+            const status = row.getAttribute('data-status');
+
+            if (filter === 'all') {
+              row.style.display = '';
+            } else if (filter === 'special') {
+              row.style.display = type === 'special' ? '' : 'none';
+            } else if (filter === 'critical') {
+              row.style.display = (status === 'urgent' || status === 'warning') ? '' : 'none';
+            }
+          });
+        });
+      });
+    })();
+  </script>
+</body></html>
