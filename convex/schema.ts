@@ -114,6 +114,8 @@ export default defineSchema({
     is_surge: v.boolean(),
     status: requestStatus,
     created_at: v.number(),
+    shipped_at: v.optional(v.number()),
+    received_at: v.optional(v.number()),
   })
     .index("by_request_id", ["request_id"])
     .index("by_part", ["part_id"])

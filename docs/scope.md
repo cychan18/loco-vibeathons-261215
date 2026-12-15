@@ -75,16 +75,22 @@ SPEC 第 2 節的 `EI`、`SS`、`ROP`、`M`、`ROQ`、健康狀態、覆蓋天�
 
 ## Convex 函數
 
-SPEC 第 4 節的輸入同結果照該節。畫面用 `useQuery` / `useMutation` 呼叫下面的函數。一次改到庫存的操作放在同一個 mutation。批准改狀態為 `approved`，中央倉現存量不變。有傳 `inter_kiosk_transfer` 先扣來源站、加目的站，並寫 `kiosk_to_kiosk`。
+SPEC 第 4 節的輸入同結果照該節。畫面用 `useQuery` / `useMutation` 呼叫下面的函數。一次改到庫存的操作放在同一個 mutation。批准改狀態為 `approved`，中央倉現存量不變，批准數量必須是 1 至申請量的整數。拒絕只限待審，不改庫存。發出先扣中央倉現貨。點收先入站點實倉並寫 `transfer`。有傳 `inter_kiosk_transfer` 先扣來源站、加目的站，並寫 `kiosk_to_kiosk`。
 
 | 函數 | 做完先算過 |
 | --- | --- |
 | `inventory.radar` | 未篩選摘要係緊急 3、警戒 4、正常 3、突發 11、在途 3 |
-| `inventory.transact` | 出入庫。維修核銷減來源地的實倉 |
+| `inventory.transact` | 出入庫。維修核銷減來源地的實倉。不再接受由中央倉自由調入站點 |
 | `inventory.kioskStock` | 五個維修站的實倉列，含站名、區域、零件、現貨 |
 | `requests.create` | 站點申請。突發判斷跟 SPEC |
 | `dispatch.surgeAlerts` | 待審突發、建議首批、差額 |
-| `dispatch.approve` | 批准。中央倉現存量不變 |
+| `dispatch.routineAlerts` | 待審而非突發的申請。建議數量等於申請量 |
+| `dispatch.approve` | 批准。數量是 1 至申請量的整數。中央倉現存量不變 |
+| `dispatch.reject` | 只拒絕待審。不改庫存，不填原因 |
+| `dispatch.outbound` | 已批核、尚未發出的申請 |
+| `dispatch.ship` | 目的站仍然啟用，而且中央倉現貨足夠，才一次過發出全部批准量。中央倉現貨減少，狀態改 `dispatched`，記下發出時間。不加站點實倉，不加採購在途，不寫流水。實質可用存量不變 |
+| `dispatch.inbound` | 所選站已發出、尚未點收的紀錄 |
+| `dispatch.receive` | 登入者點收所選啟用站的一筆發出。站點實倉增加，寫一筆 `transfer`，記下收到時間。不再扣中央倉。狀態維持 `dispatched` |
 | `purchaseOrders.list` / `purchaseOrders.create` | 列表；開草稿。同一零件已有 `draft`、`sent`、`partial` 就拒絕。供應商取該分類 `supplier_id` 字母序第一個（standard → `SUP-A`，special_order → `SUP-EU`）。單價取首選報價，沒有首選就 0。數量可傳 `ordered_qty`，省略就用 `ROQ` |
 | `purchaseOrders.updateQty` | 只有草稿可以改 `ordered_qty` |
 | `purchaseOrders.send` | 草稿改 `sent`，中央倉在途加上訂購量 |
@@ -99,7 +105,7 @@ SPEC 第 4 節的輸入同結果照該節。畫面用 `useQuery` / `useMutation`
 站點三步打去：
 
 - 維修核銷：`inventory.transact`，`repair_consumed`，由 `KIOSK-ST01` 到 `REPAIRED_BIKE`，減本站實倉
-- 到貨點收：`inventory.transact`，`transfer`，由 `WH-CENTRAL` 到 `KIOSK-ST01`
+- 到貨點收：`dispatch.receive`，只確認該站已發出、尚未入帳的申請。站點可以停用；重新啟用後，未點收的紀錄會再出現
 - 申請補貨：`requests.create`，`kiosk_daily_avg` 用該零件的全網日需求
 
 ## 驗收
@@ -111,3 +117,5 @@ SPEC 第 4 節的輸入同結果照該節。畫面用 `useQuery` / `useMutation`
 - 批准 `REQ-20261202-005` 兩件之後，中央倉 `BP-004` 仍係 40，待審突發變 10
 - 沙田站核銷 `BP-004` 1 件，沙田站實倉由 7 變 6，中央倉仍係 40
 - 採購金額未篩選係 6,760 / 6,760 / 0，取消單 `PO-20261120-01` 留在明細
+
+上面這組數字是 `seed.restore` 之後、尚未拒絕、發出或點收之前的基準。發出會減少中央倉現貨，但實質可用存量不變。

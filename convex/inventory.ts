@@ -235,19 +235,19 @@ export const transact = mutation({
   handler: async (ctx, args) => {
     const user = await requireUser(ctx, args.token);
     assertPositiveInt(args.qty);
+    if (args.tx_type === "transfer") {
+      throw new Error("到貨點收只可以確認已發出的申請");
+    }
     if (args.tx_type === "repair_consumed") {
       if (args.to_location_id !== "REPAIRED_BIKE") throw new Error("維修核銷只能記入已維修單車");
       await assertActiveKiosk(ctx, args.from_location_id);
-    } else if (args.tx_type === "transfer") {
-      if (args.from_location_id !== CENTRAL_LOCATION_ID) throw new Error("到貨點收只能由中央倉調入");
-      await assertActiveKiosk(ctx, args.to_location_id);
     } else if (user.role === "technician") {
       throw new Error("沒有權限");
     }
 
     if (args.tx_type === "arrival") {
       await addToDestination(ctx, args.to_location_id, args.part_id, args.qty);
-    } else if (args.tx_type === "transfer" || args.tx_type === "kiosk_to_kiosk") {
+    } else if (args.tx_type === "kiosk_to_kiosk") {
       await takeFromSource(ctx, args.from_location_id, args.part_id, args.qty);
       await addToDestination(ctx, args.to_location_id, args.part_id, args.qty);
     } else {
