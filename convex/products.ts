@@ -1,5 +1,6 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
+import { requireUser } from "./guard";
 
 const category = v.union(v.literal("standard"), v.literal("special_order"));
 
@@ -16,8 +17,9 @@ function assertNonNegativeNumber(value: number, label: string): void {
 }
 
 export const list = query({
-  args: {},
-  handler: async (ctx) => {
+  args: { token: v.string() },
+  handler: async (ctx, args) => {
+    await requireUser(ctx, args.token, ["admin", "dispatcher"]);
     const suppliers = await ctx.db.query("suppliers").collect();
     const parts = await ctx.db.query("parts").collect();
     const supplierById = new Map(suppliers.map((supplier) => [supplier.supplier_id, supplier]));
@@ -67,11 +69,13 @@ export const list = query({
 
 export const createSupplier = mutation({
   args: {
+    token: v.string(),
     supplier_id: v.string(),
     name: v.string(),
     category,
   },
   handler: async (ctx, args) => {
+    await requireUser(ctx, args.token, ["admin", "dispatcher"]);
     const supplierId = args.supplier_id.trim();
     const name = args.name.trim();
     if (!supplierId || !name) {
@@ -95,6 +99,7 @@ export const createSupplier = mutation({
 
 export const updatePart = mutation({
   args: {
+    token: v.string(),
     part_id: v.string(),
     name: v.string(),
     category,
@@ -102,6 +107,7 @@ export const updatePart = mutation({
     daily_demand: v.number(),
   },
   handler: async (ctx, args) => {
+    await requireUser(ctx, args.token, ["admin", "dispatcher"]);
     const name = args.name.trim();
     if (!name) throw new Error("名稱不可空白");
     assertNonNegativeInt(args.lead_time_days, "規劃交期");
@@ -123,6 +129,7 @@ export const updatePart = mutation({
 
 export const upsertQuote = mutation({
   args: {
+    token: v.string(),
     part_id: v.string(),
     supplier_id: v.string(),
     lead_time_days: v.number(),
@@ -131,6 +138,7 @@ export const upsertQuote = mutation({
     is_preferred: v.boolean(),
   },
   handler: async (ctx, args) => {
+    await requireUser(ctx, args.token, ["admin", "dispatcher"]);
     assertNonNegativeInt(args.lead_time_days, "發貨天數");
     if (!Number.isInteger(args.moq) || args.moq <= 0) {
       throw new Error("MOQ 必須是正整數");
@@ -187,10 +195,12 @@ export const upsertQuote = mutation({
 
 export const deleteQuote = mutation({
   args: {
+    token: v.string(),
     part_id: v.string(),
     supplier_id: v.string(),
   },
   handler: async (ctx, args) => {
+    await requireUser(ctx, args.token, ["admin", "dispatcher"]);
     const quote = await ctx.db
       .query("part_suppliers")
       .withIndex("by_part_supplier", (q) =>

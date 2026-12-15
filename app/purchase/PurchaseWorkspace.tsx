@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { useSearchParams } from "next/navigation";
 import { api } from "@/convex/_generated/api";
+import { useAuth } from "../components/auth";
 
 const inputClass =
   "h-8 w-24 rounded-lg border border-slate-300 bg-white px-2 text-right text-sm tabular-nums text-slate-900 outline-none focus:border-blue-700";
@@ -61,6 +62,7 @@ type RadarItem = {
 };
 
 function ReorderRow({ item, highlighted }: { item: RadarItem; highlighted: boolean }) {
+  const { token } = useAuth();
   const createOrder = useMutation(api.purchaseOrders.create);
   const [qty, setQty] = useState(String(item.suggested_reorder_qty));
   const [pending, setPending] = useState(false);
@@ -82,7 +84,8 @@ function ReorderRow({ item, highlighted }: { item: RadarItem; highlighted: boole
     setNotice(null);
     setError(null);
     try {
-      const poId = await createOrder({ part_id: item.part_id, ordered_qty: orderedQty });
+      if (!token) return;
+      const poId = await createOrder({ token, part_id: item.part_id, ordered_qty: orderedQty });
       setNotice(`已開立草稿 ${poId}`);
     } catch (caught) {
       setError(messageOf(caught));
@@ -142,6 +145,7 @@ type PurchaseOrder = {
 };
 
 function DraftOrderRow({ order }: { order: PurchaseOrder }) {
+  const { token } = useAuth();
   const updateQty = useMutation(api.purchaseOrders.updateQty);
   const send = useMutation(api.purchaseOrders.send);
   const [qty, setQty] = useState(String(order.ordered_qty));
@@ -164,7 +168,8 @@ function DraftOrderRow({ order }: { order: PurchaseOrder }) {
     setNotice(null);
     setError(null);
     try {
-      await updateQty({ po_id: order.po_id, ordered_qty: orderedQty });
+      if (!token) return;
+      await updateQty({ token, po_id: order.po_id, ordered_qty: orderedQty });
       setNotice("已儲存");
     } catch (caught) {
       setError(messageOf(caught));
@@ -178,7 +183,8 @@ function DraftOrderRow({ order }: { order: PurchaseOrder }) {
     setNotice(null);
     setError(null);
     try {
-      await send({ po_id: order.po_id });
+      if (!token) return;
+      await send({ token, po_id: order.po_id });
       setNotice("已發出");
     } catch (caught) {
       setError(messageOf(caught));
@@ -224,6 +230,7 @@ function DraftOrderRow({ order }: { order: PurchaseOrder }) {
 }
 
 function ReceiveOrderRow({ order }: { order: PurchaseOrder }) {
+  const { token } = useAuth();
   const receive = useMutation(api.purchaseOrders.receive);
   const [qty, setQty] = useState(String(order.outstanding_qty));
   const [pending, setPending] = useState(false);
@@ -245,7 +252,8 @@ function ReceiveOrderRow({ order }: { order: PurchaseOrder }) {
     setNotice(null);
     setError(null);
     try {
-      await receive({ po_id: order.po_id, qty: receiveQty });
+      if (!token) return;
+      await receive({ token, po_id: order.po_id, qty: receiveQty });
       setNotice("已收貨");
     } catch (caught) {
       setError(messageOf(caught));
@@ -308,8 +316,9 @@ function ClosedOrderRow({ order }: { order: PurchaseOrder }) {
 export function PurchaseWorkspace() {
   const params = useSearchParams();
   const focusPart = params.get("part");
-  const radar = useQuery(api.inventory.radar, {});
-  const orders = useQuery(api.purchaseOrders.list, {});
+  const { token } = useAuth();
+  const radar = useQuery(api.inventory.radar, token ? { token } : "skip");
+  const orders = useQuery(api.purchaseOrders.list, token ? { token } : "skip");
   const scrolled = useRef(false);
 
   const rows = [...(radar?.items ?? [])]

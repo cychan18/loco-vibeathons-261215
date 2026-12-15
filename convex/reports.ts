@@ -1,13 +1,16 @@
 import { query } from "./_generated/server";
 import { v } from "convex/values";
 import { purchaseAmounts as computePurchaseAmounts } from "../src/reports/purchaseAmounts";
+import { requireUser } from "./guard";
 
 export const purchaseAmounts = query({
   args: {
+    token: v.string(),
     from: v.optional(v.string()),
     to: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
+    await requireUser(ctx, args.token, ["admin", "dispatcher"]);
     const orders = await ctx.db.query("purchase_orders").collect();
     const rows = [];
     for (const order of orders) {

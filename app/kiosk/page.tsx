@@ -1,18 +1,16 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import { kioskStorageKey } from "@/src/access/rules";
+import { useAuth } from "../components/auth";
 import { Icon } from "../components/Icon";
 import { chineseMutationError } from "../components/format";
 import type { RadarItem } from "../components/types";
 
-const SHA_TIN = "KIOSK-ST01";
 const CENTRAL = "WH-CENTRAL";
 const REPAIRED_BIKE = "REPAIRED_BIKE";
-const STAFF_ID = "李師傅";
-const HINT_BEFORE_SELECTION =
-  "沙田站實倉 7 件。維修核銷減本站；到貨點收由中央倉調入。";
 
 type KioskAction = "repair" | "receive" | "request";
 
@@ -22,21 +20,26 @@ const ACTIONS: { id: KioskAction; label: string }[] = [
   { id: "request", label: "申請補貨" },
 ];
 
-function shaTinQty(
+function kioskQty(
   rows: { location_id: string; part_id: string; physical_qty: number }[] | undefined,
+  locationId: string | null,
   partId: string,
 ): number | null {
-  if (rows === undefined) return null;
-  const row = rows.find((item) => item.location_id === SHA_TIN && item.part_id === partId);
+  if (rows === undefined || !locationId) return null;
+  const row = rows.find((item) => item.location_id === locationId && item.part_id === partId);
   return row?.physical_qty ?? 0;
 }
 
 export default function KioskPage() {
-  const radar = useQuery(api.inventory.radar, {});
-  const kioskStock = useQuery(api.inventory.kioskStock, {});
+  const { token, user } = useAuth();
+  const radar = useQuery(api.inventory.radar, token ? { token } : "skip");
+  const kioskStock = useQuery(api.inventory.kioskStock, token ? { token } : "skip");
+  const picker = useQuery(api.sites.picker, token ? { token } : "skip");
   const transact = useMutation(api.inventory.transact);
   const createRequest = useMutation(api.requests.create);
+  const hydratedFor = useRef<string | null>(null);
 
+  const [kioskId, setKioskId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [partId, setPartId] = useState<string | null>(null);
   const [action, setAction] = useState<KioskAction | null>(null);
@@ -45,6 +48,26 @@ export default function KioskPage() {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!user || picker === undefined || hydratedFor.current === user.username) return;
+    hydratedFor.current = user.username;
+    const saved = window.localStorage.getItem(kioskStorageKey(user.username));
+    setKioskId(saved && picker.some((site) => site.location_id === saved) ? saved : null);
+  }, [user, picker]);
+
+  useEffect(() => {
+    if (!user || picker === undefined || hydratedFor.current !== user.username) return;
+    if (kioskId && !picker.some((site) => site.location_id === kioskId)) setKioskId(null);
+  }, [user, picker, kioskId]);
+
+  function chooseKiosk(nextId: string) {
+    const value = nextId || null;
+    setKioskId(value);
+    setError(null);
+    setDone(null);
+    if (user && value) window.localStorage.setItem(kioskStorageKey(user.username), value);
+  }
+
   const parts = radar?.items ?? [];
   const selected = parts.find((item) => item.part_id === partId) ?? null;
   const needle = query.trim().toLowerCase();
@@ -52,18 +75,27 @@ export default function KioskPage() {
     if (!needle) return true;
     return `${item.part_id} ${item.name}`.toLowerCase().includes(needle);
   });
-  const liveQty = selected ? shaTinQty(kioskStock, selected.part_id) : null;
-  const hint = !selected
-    ? HINT_BEFORE_SELECTION
-    : liveQty === null
-      ? "沙田站實倉 … 件。維修核銷減本站；到貨點收由中央倉調入。"
-      : `沙田站實倉 ${liveQty} 件。維修核銷減本站；到貨點收由中央倉調入。`;
+  const selectedKiosk = picker?.find((site) => site.location_id === kioskId) ?? null;
+  const kioskName = selectedKiosk?.name ?? "未選擇站點";
+  const liveQty = selected ? kioskQty(kioskStock, kioskId, selected.part_id) : null;
+  const hint = !kioskId
+    ? "請先選擇站點。維修核銷減本站；到貨點收由中央倉調入。"
+    : !selected
+      ? `${kioskName}。維修核銷減本站；到貨點收由中央倉調入。`
+      : liveQty === null
+        ? `${kioskName}實倉 … 件。維修核銷減本站；到貨點收由中央倉調入。`
+        : `${kioskName}實倉 ${liveQty} 件。維修核銷減本站；到貨點收由中央倉調入。`;
   const step = !selected ? 1 : !action ? 2 : 3;
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     setDone(null);
+    if (!token || !user) return;
+    if (!kioskId || !selectedKiosk) {
+      setError("請先選擇站點。");
+      return;
+    }
     if (!selected) {
       setError("請先選擇零件。");
       return;
@@ -78,7 +110,7 @@ export default function KioskPage() {
       return;
     }
     if (action === "repair" && liveQty !== null && qty > liveQty) {
-      setError(`沙田站實倉只有 ${liveQty} 件，不能核銷更多。`);
+      setError(`${kioskName}實倉只有 ${liveQty} 件，不能核銷更多。`);
       return;
     }
 
@@ -86,29 +118,30 @@ export default function KioskPage() {
     try {
       if (action === "repair") {
         await transact({
+          token,
           part_id: selected.part_id,
-          from_location_id: SHA_TIN,
+          from_location_id: kioskId,
           to_location_id: REPAIRED_BIKE,
           tx_type: "repair_consumed",
           qty,
-          staff_id: STAFF_ID,
-          notes: "沙田站維修核銷",
+          notes: `${kioskName}維修核銷`,
         });
-        setDone(`已登記維修核銷：${selected.part_id} ${qty} 件。沙田站實倉會減少。`);
+        setDone(`已登記維修核銷：${selected.part_id} ${qty} 件。${kioskName}實倉會減少。`);
       } else if (action === "receive") {
         await transact({
+          token,
           part_id: selected.part_id,
           from_location_id: CENTRAL,
-          to_location_id: SHA_TIN,
+          to_location_id: kioskId,
           tx_type: "transfer",
           qty,
-          staff_id: STAFF_ID,
-          notes: "沙田站到貨點收",
+          notes: `${kioskName}到貨點收`,
         });
-        setDone(`已登記到貨點收：${selected.part_id} ${qty} 件，由中央倉調入沙田站。`);
+        setDone(`已登記到貨點收：${selected.part_id} ${qty} 件，由中央倉調入${kioskName}。`);
       } else {
         await createRequest({
-          kiosk_id: SHA_TIN,
+          token,
+          kiosk_id: kioskId,
           part_id: selected.part_id,
           requested_qty: qty,
           kiosk_daily_avg: selected.daily_demand,
@@ -134,8 +167,10 @@ export default function KioskPage() {
       <section className="flex items-center justify-between rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
         <div>
           <h1 className="text-headline-lg font-bold text-on-surface">站點登記</h1>
-          <p className="mt-0.5 text-body-sm text-on-surface-variant">沙田站 Kiosk #01 · {STAFF_ID}</p>
-          <p className="text-label-sm text-on-surface-variant">{SHA_TIN}</p>
+          <p className="mt-0.5 text-body-sm text-on-surface-variant">
+            {kioskName} · {user?.display_name ?? ""}
+          </p>
+          <p className="text-label-sm text-on-surface-variant">{kioskId ?? "未選擇"}</p>
         </div>
         <div aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-fixed text-primary">
           <Icon name="pedal_bike" />
@@ -149,6 +184,22 @@ export default function KioskPage() {
       </section>
 
       <section className="space-y-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
+        <label className="block space-y-1 text-label-md text-on-surface-variant">
+          <span>站點</span>
+          <select
+            aria-label="站點"
+            className="h-10 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
+            onChange={(event) => chooseKiosk(event.target.value)}
+            value={kioskId ?? ""}
+          >
+            <option value="">請選擇站點</option>
+            {(picker ?? []).map((site) => (
+              <option key={site.location_id} value={site.location_id}>
+                {site.location_id} {site.name}
+              </option>
+            ))}
+          </select>
+        </label>
         <div className="flex items-center justify-between">
           <h2 className="text-headline-sm font-semibold text-on-surface">選擇或掃描零件</h2>
           <span className="text-label-sm text-on-surface-variant">步驟 1 / 3</span>
@@ -179,7 +230,7 @@ export default function KioskPage() {
                 key={item.part_id}
                 item={item}
                 selected={item.part_id === partId}
-                onHand={shaTinQty(kioskStock, item.part_id)}
+                onHand={kioskQty(kioskStock, kioskId, item.part_id)}
                 onSelect={() => {
                   setPartId(item.part_id);
                   setError(null);
@@ -259,7 +310,7 @@ export default function KioskPage() {
           </div>
           <button
             type="submit"
-            disabled={pending}
+            disabled={pending || !kioskId}
             className="flex h-11 w-full items-center justify-center rounded-lg bg-primary-container text-title-md font-semibold text-on-primary hover:bg-secondary disabled:opacity-60"
           >
             {pending ? "送出中…" : "送出"}

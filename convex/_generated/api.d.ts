@@ -8,13 +8,17 @@
  * @module
  */
 
+import type * as auth from "../auth.js";
 import type * as dispatch from "../dispatch.js";
+import type * as guard from "../guard.js";
 import type * as inventory from "../inventory.js";
 import type * as products from "../products.js";
 import type * as purchaseOrders from "../purchaseOrders.js";
 import type * as reports from "../reports.js";
 import type * as requests from "../requests.js";
 import type * as seed from "../seed.js";
+import type * as sites from "../sites.js";
+import type * as users from "../users.js";
 
 import type {
   ApiFromModules,
@@ -23,13 +27,17 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  auth: typeof auth;
   dispatch: typeof dispatch;
+  guard: typeof guard;
   inventory: typeof inventory;
   products: typeof products;
   purchaseOrders: typeof purchaseOrders;
   reports: typeof reports;
   requests: typeof requests;
   seed: typeof seed;
+  sites: typeof sites;
+  users: typeof users;
 }>;
 
 /**

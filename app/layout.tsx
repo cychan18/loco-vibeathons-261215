@@ -1,12 +1,10 @@
 import { ReactNode } from "react";
 import { ConvexClientProvider } from "./ConvexClientProvider";
-import { SiteFooter } from "./components/SiteFooter";
-import { SiteHeader } from "./components/SiteHeader";
 import "./globals.css";
 
 export const metadata = {
   title: "單車零件調度",
-  description: "中央倉庫存健康、突發批核與沙田站登記",
+  description: "中央倉庫存健康、站點登記與用戶管理",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -25,13 +23,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
       </head>
       <body className="bg-background font-sans text-body-md text-on-background antialiased">
-        <ConvexClientProvider>
-          <div className="flex min-h-screen flex-col">
-            <SiteHeader />
-            <div className="flex-1">{children}</div>
-            <SiteFooter />
-          </div>
-        </ConvexClientProvider>
+        <ConvexClientProvider>{children}</ConvexClientProvider>
       </body>
     </html>
   );

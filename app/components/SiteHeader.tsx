@@ -2,40 +2,36 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { navFor, roleLabel, type Role } from "@/src/access/rules";
 import { hongKongDateLabel } from "./format";
 import { Icon } from "./Icon";
 
-const NAV = [
-  { href: "/", label: "調度" },
-  { href: "/approvals", label: "批核" },
-  { href: "/products", label: "商品" },
-  { href: "/purchase", label: "採購" },
-  { href: "/reports/purchases", label: "採購報表" },
-  { href: "/warehouse", label: "站點庫存" },
-  { href: "/kiosk", label: "站點登記" },
-];
-
-export function SiteHeader() {
+export function SiteHeader({
+  user,
+  onLogout,
+}: {
+  user: { display_name: string; role: Role };
+  onLogout: () => void;
+}) {
   const pathname = usePathname() ?? "/";
   const today = hongKongDateLabel();
+  const nav = navFor(user.role);
 
   return (
     <header className="sticky top-0 z-50 border-b border-outline-variant bg-surface-container-lowest shadow-sm">
       <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2 md:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5">
+        <Link href={user.role === "technician" ? "/kiosk" : "/"} className="flex shrink-0 items-center gap-2.5">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-container text-on-primary">
             <Icon name="pedal_bike" size={18} />
           </span>
-          <span className="text-headline-md font-bold tracking-tight text-on-surface">
-            單車零件調度
-          </span>
+          <span className="text-headline-md font-bold tracking-tight text-on-surface">單車零件調度</span>
         </Link>
         <nav
           aria-label="主導覽"
           className="no-scrollbar order-last flex w-full gap-1 overflow-x-auto lg:order-none lg:w-auto lg:flex-1"
         >
-          {NAV.map((item) => {
-            const active = pathname === item.href;
+          {nav.map((item) => {
+            const active = item.href === "/" ? pathname === "/" : pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
               <Link
                 key={item.href}
@@ -52,16 +48,24 @@ export function SiteHeader() {
             );
           })}
         </nav>
-        <div className="ml-auto hidden items-center gap-4 text-label-md text-on-surface-variant md:flex">
-          <span className="inline-flex items-center gap-1.5 tabular-nums">
+        <div className="ml-auto flex items-center gap-3 text-label-md text-on-surface-variant">
+          <span className="hidden items-center gap-1.5 tabular-nums md:inline-flex">
             <Icon name="schedule" size={18} />
             <span suppressHydrationWarning>{today}</span>
           </span>
-          <span className="h-4 w-px bg-outline-variant" />
+          <span className="hidden h-4 w-px bg-outline-variant md:block" />
           <span className="inline-flex items-center gap-1.5 font-medium text-on-surface">
             <Icon name="badge" className="text-primary" size={18} />
-            張調度員
+            {user.display_name}
+            <span className="font-normal text-on-surface-variant">{roleLabel(user.role)}</span>
           </span>
+          <button
+            className="rounded-lg px-2 py-1 text-label-lg font-medium text-on-surface hover:bg-surface-container-low"
+            onClick={onLogout}
+            type="button"
+          >
+            登出
+          </button>
         </div>
       </div>
     </header>

@@ -3,13 +3,15 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import { useAuth } from "../components/auth";
 
 type SortKey = "station" | "district" | "part" | "stock";
 
 const DISTRICTS = ["全部區域", "沙田區", "大埔區", "元朗區"] as const;
 
-function stationLabel(row: { location_id: string; location_name: string }): string {
-  return `${row.location_id} ${row.location_name}`;
+function stationLabel(row: { location_id: string; location_name: string; status: string }): string {
+  const label = `${row.location_id} ${row.location_name}`;
+  return row.status === "inactive" ? `${label}（停用）` : label;
 }
 
 function partLabel(row: { part_id: string; part_name: string }): string {
@@ -17,7 +19,8 @@ function partLabel(row: { part_id: string; part_name: string }): string {
 }
 
 export default function WarehousePage() {
-  const stock = useQuery(api.inventory.kioskStock, {});
+  const { token } = useAuth();
+  const stock = useQuery(api.inventory.kioskStock, token ? { token } : "skip");
   const [query, setQuery] = useState("");
   const [district, setDistrict] = useState<(typeof DISTRICTS)[number]>("全部區域");
   const [sortKey, setSortKey] = useState<SortKey>("station");

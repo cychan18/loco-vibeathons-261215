@@ -1,6 +1,8 @@
 import { mutation, query } from "./_generated/server";
 import type { MutationCtx } from "./_generated/server";
 import { v } from "convex/values";
+import { locationStatus } from "../src/access/rules";
+import { requireUser } from "./guard";
 import {
   fairShareFloor,
   safetyStock,
@@ -10,8 +12,6 @@ import {
   transferLabel,
   unfulfilledGap,
 } from "../src/engine";
-
-const DISPATCHER_ID = "張調度員";
 
 async function uniqueTxId(ctx: MutationCtx): Promise<string> {
   const stamp = Date.now();
@@ -33,6 +33,7 @@ async function moveKioskStock(
   toKioskId: string,
   qty: number,
   requestId: string,
+  staffId: string,
 ) {
   const source = await ctx.db
     .query("inventory")
@@ -85,15 +86,16 @@ async function moveKioskStock(
     to_location_id: toKioskId,
     tx_type: "kiosk_to_kiosk",
     qty,
-    staff_id: DISPATCHER_ID,
+    staff_id: staffId,
     notes: `批准 ${requestId} 的站點互調`,
     created_at: now,
   });
 }
 
 export const surgeAlerts = query({
-  args: {},
-  handler: async (ctx) => {
+  args: { token: v.string() },
+  handler: async (ctx, args) => {
+    await requireUser(ctx, args.token, ["admin", "dispatcher"]);
     const pending = await ctx.db
       .query("kiosk_requests")
       .withIndex("by_status", (q) => q.eq("status", "pending"))
@@ -107,7 +109,7 @@ export const surgeAlerts = query({
       locations.map((location) => [location.location_id, location]),
     );
     const kiosks = locations
-      .filter((location) => location.type === "repair_kiosk")
+      .filter((location) => location.type === "repair_kiosk" && locationStatus(location.status) !== "deleted")
       .sort((a, b) => a.location_id.localeCompare(b.location_id));
 
     const parts = await ctx.db.query("parts").collect();
@@ -154,6 +156,7 @@ export const surgeAlerts = query({
         kioskStocks.push({
           location_id: site.location_id,
           name: site.name,
+          status: locationStatus(site.status),
           physical_qty: physicalQty,
         });
         engineStocks.push({ locationId: site.location_id, physicalQty });
@@ -198,8 +201,18 @@ export const surgeAlerts = query({
   },
 });
 
+async function assertKioskNotDeleted(ctx: MutationCtx, locationId: string) {
+  const location = await ctx.db
+    .query("locations")
+    .withIndex("by_location_id", (q) => q.eq("location_id", locationId))
+    .unique();
+  if (!location || location.type !== "repair_kiosk") throw new Error("找不到站點");
+  if (locationStatus(location.status) === "deleted") throw new Error("站點已刪除");
+}
+
 export const approve = mutation({
   args: {
+    token: v.string(),
     request_id: v.string(),
     approved_qty: v.number(),
     inter_kiosk_transfer: v.optional(
@@ -214,6 +227,7 @@ export const approve = mutation({
     ),
   },
   handler: async (ctx, args) => {
+    const user = await requireUser(ctx, args.token, ["admin", "dispatcher"]);
     const request = await ctx.db
       .query("kiosk_requests")
       .withIndex("by_request_id", (q) => q.eq("request_id", args.request_id))
@@ -226,6 +240,8 @@ export const approve = mutation({
     const transfer = args.inter_kiosk_transfer ?? null;
     if (transfer && transfer.qty > 0) {
       if (!Number.isInteger(transfer.qty)) throw new Error("qty 必須是正整數");
+      await assertKioskNotDeleted(ctx, transfer.from_kiosk_id);
+      await assertKioskNotDeleted(ctx, transfer.to_kiosk_id);
       await moveKioskStock(
         ctx,
         request.part_id,
@@ -233,6 +249,7 @@ export const approve = mutation({
         transfer.to_kiosk_id,
         transfer.qty,
         request.request_id,
+        user.username,
       );
     }
 

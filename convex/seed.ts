@@ -1,5 +1,8 @@
 import { mutation } from "./_generated/server";
 import type { MutationCtx } from "./_generated/server";
+import { v } from "convex/values";
+import { hashPassword, randomHex } from "../src/access/password";
+import { requireUser } from "./guard";
 
 const SNAPSHOT_AT = Date.parse("2026-12-02T08:00:00+08:00");
 
@@ -472,6 +475,14 @@ const purchaseOrders: Array<{
   },
 ];
 
+const DEMO_PASSWORD = "loco-demo";
+
+const demoUsers = [
+  { username: "admin", display_name: "管理員", role: "admin" as const },
+  { username: "dispatcher", display_name: "張調度員", role: "dispatcher" as const },
+  { username: "technician", display_name: "李師傅", role: "technician" as const },
+];
+
 const TABLES = [
   "parts",
   "locations",
@@ -481,6 +492,8 @@ const TABLES = [
   "suppliers",
   "part_suppliers",
   "purchase_orders",
+  "users",
+  "sessions",
 ] as const;
 
 async function deleteAll(ctx: MutationCtx) {
@@ -493,15 +506,20 @@ async function deleteAll(ctx: MutationCtx) {
 }
 
 export const restore = mutation({
-  args: {},
-  handler: async (ctx) => {
+  args: { token: v.optional(v.string()) },
+  handler: async (ctx, args) => {
+    const existingUsers = await ctx.db.query("users").collect();
+    if (existingUsers.length > 0) {
+      if (!args.token) throw new Error("請先登入");
+      await requireUser(ctx, args.token, ["admin"]);
+    }
     await deleteAll(ctx);
 
     for (const part of parts) {
       await ctx.db.insert("parts", part);
     }
     for (const location of locations) {
-      await ctx.db.insert("locations", location);
+      await ctx.db.insert("locations", { ...location, status: "active" as const });
     }
     for (const row of centralInventory) {
       await ctx.db.insert("inventory", {
@@ -546,6 +564,20 @@ export const restore = mutation({
       } else {
         await ctx.db.insert("purchase_orders", { ...rest, sent_at });
       }
+    }
+
+    for (const user of demoUsers) {
+      const passwordSalt = randomHex(16);
+      await ctx.db.insert("users", {
+        username: user.username,
+        display_name: user.display_name,
+        role: user.role,
+        password_hash: await hashPassword(DEMO_PASSWORD, passwordSalt),
+        password_salt: passwordSalt,
+        status: "active",
+        session_version: 0,
+        created_at: SNAPSHOT_AT,
+      });
     }
 
     return {

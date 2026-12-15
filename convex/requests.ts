@@ -2,6 +2,8 @@ import { mutation } from "./_generated/server";
 import type { MutationCtx } from "./_generated/server";
 import { v } from "convex/values";
 import { isSurge } from "../src/engine";
+import { locationStatus } from "../src/access/rules";
+import { requireUser } from "./guard";
 
 const CENTRAL_LOCATION_ID = "WH-CENTRAL";
 
@@ -20,12 +22,21 @@ async function uniqueRequestId(ctx: MutationCtx): Promise<string> {
 
 export const create = mutation({
   args: {
+    token: v.string(),
     kiosk_id: v.string(),
     part_id: v.string(),
     requested_qty: v.number(),
     kiosk_daily_avg: v.number(),
   },
   handler: async (ctx, args) => {
+    await requireUser(ctx, args.token);
+    const kiosk = await ctx.db
+      .query("locations")
+      .withIndex("by_location_id", (q) => q.eq("location_id", args.kiosk_id))
+      .unique();
+    if (!kiosk || kiosk.type !== "repair_kiosk" || locationStatus(kiosk.status) !== "active") {
+      throw new Error("請選擇啟用中的站點");
+    }
     const central = await ctx.db
       .query("inventory")
       .withIndex("by_location_and_part", (q) =>

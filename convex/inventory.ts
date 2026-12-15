@@ -1,6 +1,8 @@
 import { mutation, query } from "./_generated/server";
 import type { DatabaseReader, MutationCtx } from "./_generated/server";
 import { v } from "convex/values";
+import { locationStatus } from "../src/access/rules";
+import { requireUser } from "./guard";
 import {
   committedQuantity,
   displayDaysOfCover,
@@ -103,6 +105,7 @@ async function addToDestination(
 
 export const radar = query({
   args: {
+    token: v.string(),
     category: v.optional(
       v.union(v.literal("standard"), v.literal("special_order")),
     ),
@@ -115,6 +118,7 @@ export const radar = query({
     ),
   },
   handler: async (ctx, args) => {
+    await requireUser(ctx, args.token);
     const parts = await ctx.db.query("parts").collect();
     const pending = await ctx.db
       .query("kiosk_requests")
@@ -203,8 +207,19 @@ export const radar = query({
   },
 });
 
+async function assertActiveKiosk(ctx: MutationCtx, locationId: string) {
+  const location = await ctx.db
+    .query("locations")
+    .withIndex("by_location_id", (q) => q.eq("location_id", locationId))
+    .unique();
+  if (!location || location.type !== "repair_kiosk" || locationStatus(location.status) !== "active") {
+    throw new Error("請選擇啟用中的站點");
+  }
+}
+
 export const transact = mutation({
   args: {
+    token: v.string(),
     part_id: v.string(),
     from_location_id: v.string(),
     to_location_id: v.string(),
@@ -215,11 +230,20 @@ export const transact = mutation({
       v.literal("kiosk_to_kiosk"),
     ),
     qty: v.number(),
-    staff_id: v.string(),
     notes: v.string(),
   },
   handler: async (ctx, args) => {
+    const user = await requireUser(ctx, args.token);
     assertPositiveInt(args.qty);
+    if (args.tx_type === "repair_consumed") {
+      if (args.to_location_id !== "REPAIRED_BIKE") throw new Error("維修核銷只能記入已維修單車");
+      await assertActiveKiosk(ctx, args.from_location_id);
+    } else if (args.tx_type === "transfer") {
+      if (args.from_location_id !== CENTRAL_LOCATION_ID) throw new Error("到貨點收只能由中央倉調入");
+      await assertActiveKiosk(ctx, args.to_location_id);
+    } else if (user.role === "technician") {
+      throw new Error("沒有權限");
+    }
 
     if (args.tx_type === "arrival") {
       await addToDestination(ctx, args.to_location_id, args.part_id, args.qty);
@@ -238,7 +262,7 @@ export const transact = mutation({
       to_location_id: args.to_location_id,
       tx_type: args.tx_type,
       qty: args.qty,
-      staff_id: args.staff_id,
+      staff_id: user.username,
       notes: args.notes,
       created_at: Date.now(),
     });
@@ -247,11 +271,12 @@ export const transact = mutation({
 });
 
 export const kioskStock = query({
-  args: {},
-  handler: async (ctx) => {
+  args: { token: v.string() },
+  handler: async (ctx, args) => {
+    await requireUser(ctx, args.token);
     const locations = await ctx.db.query("locations").collect();
     const kiosks = locations
-      .filter((location) => location.type === "repair_kiosk")
+      .filter((location) => location.type === "repair_kiosk" && locationStatus(location.status) !== "deleted")
       .sort((a, b) => a.location_id.localeCompare(b.location_id));
 
     const rows = [];
@@ -270,6 +295,7 @@ export const kioskStock = query({
           location_id: kiosk.location_id,
           location_name: kiosk.name,
           district: kiosk.district,
+          status: locationStatus(kiosk.status),
           part_id: stock.part_id,
           part_name: part?.name ?? stock.part_id,
           physical_qty: stock.physical_qty,

@@ -33,6 +33,18 @@ const purchaseOrderStatus = v.union(
   v.literal("cancelled"),
 );
 
+const recordStatus = v.union(
+  v.literal("active"),
+  v.literal("inactive"),
+  v.literal("deleted"),
+);
+
+const userRole = v.union(
+  v.literal("admin"),
+  v.literal("dispatcher"),
+  v.literal("technician"),
+);
+
 export default defineSchema({
   parts: defineTable({
     part_id: v.string(),
@@ -47,7 +59,26 @@ export default defineSchema({
     name: v.string(),
     type: locationType,
     district: v.string(),
+    status: v.optional(recordStatus),
   }).index("by_location_id", ["location_id"]),
+
+  users: defineTable({
+    username: v.string(),
+    display_name: v.string(),
+    role: userRole,
+    password_hash: v.string(),
+    password_salt: v.string(),
+    status: recordStatus,
+    session_version: v.number(),
+    created_at: v.number(),
+  }).index("by_username", ["username"]),
+
+  sessions: defineTable({
+    token: v.string(),
+    username: v.string(),
+    session_version: v.number(),
+    created_at: v.number(),
+  }).index("by_token", ["token"]),
 
   inventory: defineTable({
     location_id: v.string(),

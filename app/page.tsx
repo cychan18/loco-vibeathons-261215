@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import { useAuth } from "./components/auth";
 import { Icon } from "./components/Icon";
 import {
   categoryLabel,
@@ -44,7 +45,8 @@ function badgeClass(status: string): string {
 }
 
 export default function DispatcherPage() {
-  const radar = useQuery(api.inventory.radar, {});
+  const { token } = useAuth();
+  const radar = useQuery(api.inventory.radar, token ? { token } : "skip");
   const [filter, setFilter] = useState<RadarFilter>("all");
   const summary = radar?.summary;
   const items = (radar?.items ?? [])

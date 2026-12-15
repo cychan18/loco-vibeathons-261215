@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import { useAuth } from "../components/auth";
 import { Icon } from "../components/Icon";
 import { chineseMutationError } from "../components/format";
 import type { KioskStockRow, SurgeAlert, TransferSuggestion } from "../components/types";
@@ -27,7 +28,8 @@ function districtFor(rows: KioskStockRow[] | undefined, locationId: string): str
 function locationChoices(alert: SurgeAlert): { id: string; label: string }[] {
   const labels = new Map<string, string>();
   for (const stock of alert.kiosk_stocks) {
-    labels.set(stock.location_id, `${stock.location_id} ${stock.name}`);
+    const inactive = stock.status === "inactive" ? "（停用）" : "";
+    labels.set(stock.location_id, `${stock.location_id} ${stock.name}${inactive}`);
   }
   const suggestion = alert.transfer_suggestion;
   if (suggestion) {
@@ -48,8 +50,9 @@ function stockRank(alert: SurgeAlert, locationId: string): number {
 }
 
 export default function ApprovalsPage() {
-  const surge = useQuery(api.dispatch.surgeAlerts, {});
-  const kioskStock = useQuery(api.inventory.kioskStock, {});
+  const { token } = useAuth();
+  const surge = useQuery(api.dispatch.surgeAlerts, token ? { token } : "skip");
+  const kioskStock = useQuery(api.inventory.kioskStock, token ? { token } : "skip");
   const alerts = surge?.alerts;
   const ordered =
     alerts === undefined
@@ -102,6 +105,7 @@ function SurgeCard({
   alert: SurgeAlert;
   kioskStock: KioskStockRow[] | undefined;
 }) {
+  const { token } = useAuth();
   const approve = useMutation(api.dispatch.approve);
   const featured = alert.request_id === FEATURED_REQUEST;
   const panel = showTransferPanel(alert);
@@ -159,7 +163,9 @@ function SurgeCard({
 
     setPending(true);
     try {
+      if (!token) return;
       await approve({
+        token,
         request_id: alert.request_id,
         approved_qty: approved,
         inter_kiosk_transfer: interKioskTransfer,

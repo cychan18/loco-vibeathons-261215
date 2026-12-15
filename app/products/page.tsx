@@ -3,6 +3,7 @@
 import { FormEvent, ReactNode, useEffect, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import { useAuth } from "../components/auth";
 
 type Category = "standard" | "special_order";
 
@@ -44,6 +45,7 @@ function Field({
 }
 
 function SupplierForm() {
+  const { token } = useAuth();
   const createSupplier = useMutation(api.products.createSupplier);
   const [supplierId, setSupplierId] = useState("");
   const [name, setName] = useState("");
@@ -58,7 +60,9 @@ function SupplierForm() {
     setNotice(null);
     setError(null);
     try {
+      if (!token) return;
       const id = await createSupplier({
+        token,
         supplier_id: supplierId,
         name,
         category,
@@ -141,6 +145,7 @@ type SupplierRecord = {
 };
 
 function PartCard({ part, suppliers }: { part: PartRecord; suppliers: SupplierRecord[] }) {
+  const { token } = useAuth();
   const updatePart = useMutation(api.products.updatePart);
   const upsertQuote = useMutation(api.products.upsertQuote);
   const deleteQuote = useMutation(api.products.deleteQuote);
@@ -184,7 +189,9 @@ function PartCard({ part, suppliers }: { part: PartRecord; suppliers: SupplierRe
     setNotice(null);
     setError(null);
     try {
+      if (!token) return;
       await updatePart({
+        token,
         part_id: part.part_id,
         name,
         category,
@@ -224,7 +231,9 @@ function PartCard({ part, suppliers }: { part: PartRecord; suppliers: SupplierRe
     setNotice(null);
     setError(null);
     try {
+      if (!token) return;
       await upsertQuote({
+        token,
         part_id: part.part_id,
         supplier_id: supplierId,
         lead_time_days: lead,
@@ -249,7 +258,8 @@ function PartCard({ part, suppliers }: { part: PartRecord; suppliers: SupplierRe
     setNotice(null);
     setError(null);
     try {
-      await deleteQuote({ part_id: part.part_id, supplier_id: quoteSupplierId });
+      if (!token) return;
+      await deleteQuote({ token, part_id: part.part_id, supplier_id: quoteSupplierId });
       setNotice("已刪除報價");
     } catch (caught) {
       setError(messageOf(caught));
@@ -473,7 +483,8 @@ function PartCard({ part, suppliers }: { part: PartRecord; suppliers: SupplierRe
 }
 
 export default function ProductsPage() {
-  const data = useQuery(api.products.list, {});
+  const { token } = useAuth();
+  const data = useQuery(api.products.list, token ? { token } : "skip");
 
   return (
     <main className="mx-auto w-full max-w-[1440px] space-y-5 px-6 py-6">

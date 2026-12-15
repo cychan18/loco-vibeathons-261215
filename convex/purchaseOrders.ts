@@ -10,9 +10,9 @@ import {
   targetMaxStock,
 } from "../src/engine";
 import { addCalendarDays, hongKongCalendarDate } from "../src/reports/calendar";
+import { requireUser, staffLabel } from "./guard";
 
 const CENTRAL_LOCATION_ID = "WH-CENTRAL";
-const DISPATCHER = "張調度員";
 
 const OPEN_STATUS = new Set(["draft", "sent", "partial"]);
 
@@ -97,8 +97,9 @@ async function uniqueTxId(ctx: MutationCtx): Promise<string> {
 }
 
 export const list = query({
-  args: {},
-  handler: async (ctx) => {
+  args: { token: v.string() },
+  handler: async (ctx, args) => {
+    await requireUser(ctx, args.token, ["admin", "dispatcher"]);
     const orders = await ctx.db.query("purchase_orders").collect();
     const rows = [];
     for (const order of orders) {
@@ -124,7 +125,7 @@ export const list = query({
         expected_on: order.expected_on,
         created_at: order.created_at,
         sent_at: order.sent_at,
-        staff_id: order.staff_id,
+        staff_id: await staffLabel(ctx, order.staff_id),
       });
     }
     rows.sort((a, b) => b.created_at - a.created_at || a.po_id.localeCompare(b.po_id));
@@ -134,10 +135,12 @@ export const list = query({
 
 export const create = mutation({
   args: {
+    token: v.string(),
     part_id: v.string(),
     ordered_qty: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
+    const user = await requireUser(ctx, args.token, ["admin", "dispatcher"]);
     const part = await ctx.db
       .query("parts")
       .withIndex("by_part_id", (q) => q.eq("part_id", args.part_id))
@@ -197,7 +200,7 @@ export const create = mutation({
       status: "draft",
       expected_on: addCalendarDays(today, part.lead_time_days),
       created_at: now,
-      staff_id: DISPATCHER,
+      staff_id: user.username,
     });
     return poId;
   },
@@ -205,10 +208,12 @@ export const create = mutation({
 
 export const updateQty = mutation({
   args: {
+    token: v.string(),
     po_id: v.string(),
     ordered_qty: v.number(),
   },
   handler: async (ctx, args) => {
+    await requireUser(ctx, args.token, ["admin", "dispatcher"]);
     assertPositiveInt(args.ordered_qty, "訂購數量");
     const order = await findOrder(ctx, args.po_id);
     if (order.status !== "draft") {
@@ -220,8 +225,9 @@ export const updateQty = mutation({
 });
 
 export const send = mutation({
-  args: { po_id: v.string() },
+  args: { token: v.string(), po_id: v.string() },
   handler: async (ctx, args) => {
+    await requireUser(ctx, args.token, ["admin", "dispatcher"]);
     const order = await findOrder(ctx, args.po_id);
     if (order.status !== "draft") {
       throw new Error("只有草稿可以發出");
@@ -240,10 +246,12 @@ export const send = mutation({
 
 export const receive = mutation({
   args: {
+    token: v.string(),
     po_id: v.string(),
     qty: v.number(),
   },
   handler: async (ctx, args) => {
+    const user = await requireUser(ctx, args.token, ["admin", "dispatcher"]);
     assertPositiveInt(args.qty, "收貨數量");
     const order = await findOrder(ctx, args.po_id);
     if (order.status !== "sent" && order.status !== "partial") {
@@ -275,7 +283,7 @@ export const receive = mutation({
       to_location_id: CENTRAL_LOCATION_ID,
       tx_type: "arrival",
       qty: args.qty,
-      staff_id: DISPATCHER,
+      staff_id: user.username,
       notes: `採購單 ${order.po_id} 收貨對單`,
       created_at: now,
     });

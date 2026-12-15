@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { hongKongCalendarDate } from "@/src/reports/calendar";
+import { useAuth } from "../../components/auth";
 
 const STATUS_LABEL = {
   draft: "草稿",
@@ -20,10 +21,11 @@ function formatHkd(amount: number): string {
 export default function PurchaseReportPage() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
-  const report = useQuery(api.reports.purchaseAmounts, {
-    from: from || undefined,
-    to: to || undefined,
-  });
+  const { token } = useAuth();
+  const report = useQuery(
+    api.reports.purchaseAmounts,
+    token ? { token, from: from || undefined, to: to || undefined } : "skip",
+  );
   const lines = [...(report?.lines ?? [])].sort((a, b) => b.createdAt - a.createdAt || b.poId.localeCompare(a.poId));
 
   return (
