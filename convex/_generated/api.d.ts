@@ -10,6 +10,9 @@
 
 import type * as dispatch from "../dispatch.js";
 import type * as inventory from "../inventory.js";
+import type * as products from "../products.js";
+import type * as purchaseOrders from "../purchaseOrders.js";
+import type * as reports from "../reports.js";
 import type * as requests from "../requests.js";
 import type * as seed from "../seed.js";
 
@@ -22,6 +25,9 @@ import type {
 declare const fullApi: ApiFromModules<{
   dispatch: typeof dispatch;
   inventory: typeof inventory;
+  products: typeof products;
+  purchaseOrders: typeof purchaseOrders;
+  reports: typeof reports;
   requests: typeof requests;
   seed: typeof seed;
 }>;
