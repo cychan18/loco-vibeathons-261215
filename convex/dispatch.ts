@@ -1,7 +1,9 @@
 import { mutation, query } from "./_generated/server";
-import type { MutationCtx } from "./_generated/server";
+import type { MutationCtx, QueryCtx } from "./_generated/server";
+import type { Doc } from "./_generated/dataModel";
 import { v } from "convex/values";
 import { locationStatus } from "../src/access/rules";
+import { approvedQtyError, receiveBlock, rejectBlock, shipBlock } from "../src/fulfillment/shipment";
 import { requireUser } from "./guard";
 import {
   fairShareFloor,
@@ -12,6 +14,8 @@ import {
   transferLabel,
   unfulfilledGap,
 } from "../src/engine";
+
+const CENTRAL_LOCATION_ID = "WH-CENTRAL";
 
 async function uniqueTxId(ctx: MutationCtx): Promise<string> {
   const stamp = Date.now();
@@ -92,19 +96,8 @@ async function moveKioskStock(
   });
 }
 
-export const surgeAlerts = query({
-  args: { token: v.string() },
-  handler: async (ctx, args) => {
-    await requireUser(ctx, args.token, ["admin", "dispatcher"]);
-    const pending = await ctx.db
-      .query("kiosk_requests")
-      .withIndex("by_status", (q) => q.eq("status", "pending"))
-      .collect();
-    const surges = pending
-      .filter((request) => request.is_surge)
-      .sort((a, b) => a.request_id.localeCompare(b.request_id));
-
-    const locations = await ctx.db.query("locations").collect();
+async function pendingAlerts(ctx: QueryCtx, requests: Doc<"kiosk_requests">[]) {
+  const locations = await ctx.db.query("locations").collect();
     const locationById = new Map(
       locations.map((location) => [location.location_id, location]),
     );
@@ -115,8 +108,8 @@ export const surgeAlerts = query({
     const parts = await ctx.db.query("parts").collect();
     const partById = new Map(parts.map((part) => [part.part_id, part]));
 
-    const alerts = [];
-    for (const request of surges) {
+  const alerts = [];
+    for (const request of requests) {
       const part = partById.get(request.part_id);
       if (!part) throw new Error(`找不到零件 ${request.part_id}`);
       const kiosk = locationById.get(request.kiosk_id);
@@ -197,7 +190,33 @@ export const surgeAlerts = query({
       });
     }
 
-    return { alerts };
+  return alerts;
+}
+
+async function pendingBySurge(ctx: QueryCtx, surge: boolean) {
+  const pending = await ctx.db
+    .query("kiosk_requests")
+    .withIndex("by_status", (q) => q.eq("status", "pending"))
+    .collect();
+  const selected = pending
+    .filter((request) => request.is_surge === surge)
+    .sort((a, b) => a.request_id.localeCompare(b.request_id));
+  return pendingAlerts(ctx, selected);
+}
+
+export const surgeAlerts = query({
+  args: { token: v.string() },
+  handler: async (ctx, args) => {
+    await requireUser(ctx, args.token, ["admin", "dispatcher"]);
+    return { alerts: await pendingBySurge(ctx, true) };
+  },
+});
+
+export const routineAlerts = query({
+  args: { token: v.string() },
+  handler: async (ctx, args) => {
+    await requireUser(ctx, args.token, ["admin", "dispatcher"]);
+    return { alerts: await pendingBySurge(ctx, false) };
   },
 });
 
@@ -236,6 +255,8 @@ export const approve = mutation({
     if (request.status !== "pending") {
       throw new Error(`申請 ${args.request_id} 不是待審狀態`);
     }
+    const qtyError = approvedQtyError(args.approved_qty, request.requested_qty);
+    if (qtyError) throw new Error(qtyError);
 
     const transfer = args.inter_kiosk_transfer ?? null;
     if (transfer && transfer.qty > 0) {
@@ -259,5 +280,199 @@ export const approve = mutation({
     });
 
     return { request_id: request.request_id };
+  },
+});
+
+async function findRequest(ctx: MutationCtx, requestId: string) {
+  const request = await ctx.db
+    .query("kiosk_requests")
+    .withIndex("by_request_id", (q) => q.eq("request_id", requestId))
+    .unique();
+  if (!request) throw new Error(`找不到申請 ${requestId}`);
+  return request;
+}
+
+async function repairKiosk(ctx: MutationCtx, locationId: string) {
+  const location = await ctx.db
+    .query("locations")
+    .withIndex("by_location_id", (q) => q.eq("location_id", locationId))
+    .unique();
+  if (!location || location.type !== "repair_kiosk" || locationStatus(location.status) === "deleted") {
+    throw new Error("找不到站點");
+  }
+  return location;
+}
+
+async function addKioskStock(ctx: MutationCtx, locationId: string, partId: string, qty: number, now: number) {
+  const destination = await ctx.db
+    .query("inventory")
+    .withIndex("by_location_and_part", (q) => q.eq("location_id", locationId).eq("part_id", partId))
+    .unique();
+  if (!destination) {
+    await ctx.db.insert("inventory", {
+      location_id: locationId,
+      part_id: partId,
+      physical_qty: qty,
+      in_transit_qty: 0,
+      updated_at: now,
+    });
+    return;
+  }
+  await ctx.db.patch(destination._id, {
+    physical_qty: destination.physical_qty + qty,
+    updated_at: now,
+  });
+}
+
+export const reject = mutation({
+  args: { token: v.string(), request_id: v.string() },
+  handler: async (ctx, args) => {
+    await requireUser(ctx, args.token, ["admin", "dispatcher"]);
+    const request = await findRequest(ctx, args.request_id);
+    const block = rejectBlock(request.status);
+    if (block) throw new Error(block);
+    await ctx.db.patch(request._id, { status: "rejected" });
+    return { request_id: request.request_id };
+  },
+});
+
+export const outbound = query({
+  args: { token: v.string() },
+  handler: async (ctx, args) => {
+    await requireUser(ctx, args.token, ["admin", "dispatcher"]);
+    const approved = await ctx.db
+      .query("kiosk_requests")
+      .withIndex("by_status", (q) => q.eq("status", "approved"))
+      .collect();
+    approved.sort((a, b) => a.request_id.localeCompare(b.request_id));
+
+    const locations = await ctx.db.query("locations").collect();
+    const locationById = new Map(locations.map((location) => [location.location_id, location]));
+    const parts = await ctx.db.query("parts").collect();
+    const partById = new Map(parts.map((part) => [part.part_id, part]));
+
+    const rows = [];
+    for (const request of approved) {
+      const kiosk = locationById.get(request.kiosk_id);
+      const part = partById.get(request.part_id);
+      const central = await ctx.db
+        .query("inventory")
+        .withIndex("by_location_and_part", (q) =>
+          q.eq("location_id", CENTRAL_LOCATION_ID).eq("part_id", request.part_id),
+        )
+        .unique();
+      rows.push({
+        request_id: request.request_id,
+        kiosk_id: request.kiosk_id,
+        kiosk_name: kiosk?.name ?? request.kiosk_id,
+        kiosk_active: kiosk?.type === "repair_kiosk" && locationStatus(kiosk.status) === "active",
+        part_id: request.part_id,
+        part_name: part?.name ?? request.part_id,
+        requested_qty: request.requested_qty,
+        approved_qty: request.approved_qty,
+        central_physical: central?.physical_qty ?? 0,
+      });
+    }
+    return rows;
+  },
+});
+
+export const ship = mutation({
+  args: { token: v.string(), request_id: v.string() },
+  handler: async (ctx, args) => {
+    await requireUser(ctx, args.token, ["admin", "dispatcher"]);
+    const request = await findRequest(ctx, args.request_id);
+    const kiosk = await repairKiosk(ctx, request.kiosk_id);
+    const central = await ctx.db
+      .query("inventory")
+      .withIndex("by_location_and_part", (q) =>
+        q.eq("location_id", CENTRAL_LOCATION_ID).eq("part_id", request.part_id),
+      )
+      .unique();
+    const block = shipBlock({
+      status: request.status,
+      approvedQty: request.approved_qty,
+      requestedQty: request.requested_qty,
+      centralPhysical: central?.physical_qty ?? 0,
+      kioskActive: locationStatus(kiosk.status) === "active",
+    });
+    if (block) throw new Error(block);
+    if (!central) throw new Error("中央倉現貨不足");
+
+    const now = Date.now();
+    await ctx.db.patch(central._id, {
+      physical_qty: central.physical_qty - request.approved_qty,
+      updated_at: now,
+    });
+    await ctx.db.patch(request._id, {
+      status: "dispatched",
+      shipped_at: now,
+    });
+    return { request_id: request.request_id };
+  },
+});
+
+export const inbound = query({
+  args: { token: v.string(), kiosk_id: v.string() },
+  handler: async (ctx, args) => {
+    await requireUser(ctx, args.token);
+    const location = await ctx.db
+      .query("locations")
+      .withIndex("by_location_id", (q) => q.eq("location_id", args.kiosk_id))
+      .unique();
+    if (!location || location.type !== "repair_kiosk" || locationStatus(location.status) === "deleted") {
+      return [];
+    }
+
+    const requests = await ctx.db
+      .query("kiosk_requests")
+      .withIndex("by_kiosk", (q) => q.eq("kiosk_id", args.kiosk_id))
+      .collect();
+    const open = requests
+      .filter((request) => request.status === "dispatched" && request.received_at === undefined)
+      .sort((a, b) => a.request_id.localeCompare(b.request_id));
+
+    const parts = await ctx.db.query("parts").collect();
+    const partById = new Map(parts.map((part) => [part.part_id, part]));
+    return open.map((request) => ({
+      request_id: request.request_id,
+      part_id: request.part_id,
+      part_name: partById.get(request.part_id)?.name ?? request.part_id,
+      qty: request.approved_qty,
+      shipped_at: request.shipped_at ?? null,
+    }));
+  },
+});
+
+export const receive = mutation({
+  args: { token: v.string(), request_id: v.string(), kiosk_id: v.string() },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx, args.token);
+    const request = await findRequest(ctx, args.request_id);
+    const kiosk = await repairKiosk(ctx, request.kiosk_id);
+    const block = receiveBlock({
+      status: request.status,
+      received: request.received_at !== undefined,
+      kioskMatches: request.kiosk_id === args.kiosk_id,
+      kioskActive: locationStatus(kiosk.status) === "active",
+    });
+    if (block) throw new Error(block);
+
+    const now = Date.now();
+    await addKioskStock(ctx, request.kiosk_id, request.part_id, request.approved_qty, now);
+    const txId = await uniqueTxId(ctx);
+    await ctx.db.insert("inventory_transactions", {
+      tx_id: txId,
+      part_id: request.part_id,
+      from_location_id: CENTRAL_LOCATION_ID,
+      to_location_id: request.kiosk_id,
+      tx_type: "transfer",
+      qty: request.approved_qty,
+      staff_id: user.username,
+      notes: `點收申請 ${request.request_id}`,
+      created_at: now,
+    });
+    await ctx.db.patch(request._id, { received_at: now });
+    return { request_id: request.request_id, tx_id: txId };
   },
 });

@@ -7,9 +7,8 @@ import { kioskStorageKey } from "@/src/access/rules";
 import { useAuth } from "../components/auth";
 import { Icon } from "../components/Icon";
 import { chineseMutationError } from "../components/format";
-import type { RadarItem } from "../components/types";
+import type { InboundRow, RadarItem } from "../components/types";
 
-const CENTRAL = "WH-CENTRAL";
 const REPAIRED_BIKE = "REPAIRED_BIKE";
 
 type KioskAction = "repair" | "receive" | "request";
@@ -37,6 +36,7 @@ export default function KioskPage() {
   const picker = useQuery(api.sites.picker, token ? { token } : "skip");
   const transact = useMutation(api.inventory.transact);
   const createRequest = useMutation(api.requests.create);
+  const receiveShipment = useMutation(api.dispatch.receive);
   const hydratedFor = useRef<string | null>(null);
 
   const [kioskId, setKioskId] = useState<string | null>(null);
@@ -47,6 +47,10 @@ export default function KioskPage() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  const inbound = useQuery(
+    api.dispatch.inbound,
+    token && kioskId ? { token, kiosk_id: kioskId } : "skip",
+  );
 
   useEffect(() => {
     if (!user || picker === undefined || hydratedFor.current === user.username) return;
@@ -79,13 +83,13 @@ export default function KioskPage() {
   const kioskName = selectedKiosk?.name ?? "未選擇站點";
   const liveQty = selected ? kioskQty(kioskStock, kioskId, selected.part_id) : null;
   const hint = !kioskId
-    ? "請先選擇站點。維修核銷減本站；到貨點收由中央倉調入。"
+    ? "請先選擇站點。維修核銷減本站；到貨點收確認已發出的申請。"
     : !selected
-      ? `${kioskName}。維修核銷減本站；到貨點收由中央倉調入。`
+      ? `${kioskName}。維修核銷減本站；到貨點收確認已發出的申請。`
       : liveQty === null
-        ? `${kioskName}實倉 … 件。維修核銷減本站；到貨點收由中央倉調入。`
-        : `${kioskName}實倉 ${liveQty} 件。維修核銷減本站；到貨點收由中央倉調入。`;
-  const step = !selected ? 1 : !action ? 2 : 3;
+        ? `${kioskName}實倉 … 件。維修核銷減本站；到貨點收確認已發出的申請。`
+        : `${kioskName}實倉 ${liveQty} 件。維修核銷減本站；到貨點收確認已發出的申請。`;
+  const step = action === "receive" ? 3 : !selected ? 1 : !action ? 2 : 3;
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -100,7 +104,7 @@ export default function KioskPage() {
       setError("請先選擇零件。");
       return;
     }
-    if (!action) {
+    if (!action || action === "receive") {
       setError("請先選擇動作。");
       return;
     }
@@ -127,17 +131,6 @@ export default function KioskPage() {
           notes: `${kioskName}維修核銷`,
         });
         setDone(`已登記維修核銷：${selected.part_id} ${qty} 件。${kioskName}實倉會減少。`);
-      } else if (action === "receive") {
-        await transact({
-          token,
-          part_id: selected.part_id,
-          from_location_id: CENTRAL,
-          to_location_id: kioskId,
-          tx_type: "transfer",
-          qty,
-          notes: `${kioskName}到貨點收`,
-        });
-        setDone(`已登記到貨點收：${selected.part_id} ${qty} 件，由中央倉調入${kioskName}。`);
       } else {
         await createRequest({
           token,
@@ -153,10 +146,28 @@ export default function KioskPage() {
       const fallback =
         action === "repair"
           ? "維修核銷失敗，請再試一次。"
-          : action === "receive"
-            ? "到貨點收失敗，請再試一次。"
-            : "申請補貨失敗，請再試一次。";
+          : "申請補貨失敗，請再試一次。";
       setError(chineseMutationError(caught, fallback));
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function confirmReceipt(requestId: string) {
+    setError(null);
+    setDone(null);
+    if (!token || !kioskId) {
+      setError("請先選擇站點。");
+      return;
+    }
+    const row = inbound?.find((item) => item.request_id === requestId);
+    setPending(true);
+    try {
+      await receiveShipment({ token, request_id: requestId, kiosk_id: kioskId });
+      const label = row ? `${row.part_id} ${row.qty} 件` : requestId;
+      setDone(`已點收：${label}。${kioskName}實倉會增加。`);
+    } catch (caught) {
+      setError(chineseMutationError(caught, "點收失敗，請再試一次。"));
     } finally {
       setPending(false);
     }
@@ -178,9 +189,9 @@ export default function KioskPage() {
       </section>
 
       <section aria-label="登記步驟" className="grid grid-cols-3 gap-2 rounded-xl border border-outline-variant bg-surface-container-lowest p-2">
-        <StepMark n={1} label="選零件" active={step === 1} done={step > 1} />
-        <StepMark n={2} label="選動作" active={step === 2} done={step > 2} />
-        <StepMark n={3} label="輸入數量" active={step === 3} done={false} />
+        <StepMark n={1} label="選零件" active={action !== "receive" && step === 1} done={action !== "receive" && step > 1} />
+        <StepMark n={2} label="選動作" active={action !== "receive" && step === 2} done={action === "receive" || step > 2} />
+        <StepMark n={3} label={action === "receive" ? "確認點收" : "輸入數量"} active={step === 3} done={false} />
       </section>
 
       <section className="space-y-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
@@ -284,13 +295,29 @@ export default function KioskPage() {
             申請補貨使用全網日需求 {selected.daily_demand} 作為站點日均，不用另外輸入。
           </p>
         ) : null}
+        {action === "receive" ? (
+          <p className="text-body-sm text-on-surface-variant">到貨點收只確認這個站已發出、尚未入帳的申請。</p>
+        ) : null}
       </section>
 
       <section className="space-y-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-headline-sm font-semibold text-on-surface">輸入數量</h2>
+          <h2 className="text-headline-sm font-semibold text-on-surface">
+            {action === "receive" ? "確認點收" : "輸入數量"}
+          </h2>
           <span className="text-label-sm text-on-surface-variant">步驟 3 / 3</span>
         </div>
+        {action === "receive" ? (
+          <ReceiptList
+            kioskId={kioskId}
+            kioskName={kioskName}
+            rows={inbound}
+            pending={pending}
+            error={error}
+            done={done}
+            onReceive={(requestId) => void confirmReceipt(requestId)}
+          />
+        ) : (
         <form className="space-y-3" onSubmit={(event) => void onSubmit(event)}>
           <div>
             <label className="sr-only" htmlFor="kiosk-qty">
@@ -321,8 +348,66 @@ export default function KioskPage() {
             <p className="rounded-lg bg-tertiary-fixed p-3 text-label-md text-on-tertiary-fixed">{done}</p>
           ) : null}
         </form>
+        )}
       </section>
     </main>
+  );
+}
+
+function ReceiptList({
+  kioskId,
+  kioskName,
+  rows,
+  pending,
+  error,
+  done,
+  onReceive,
+}: {
+  kioskId: string | null;
+  kioskName: string;
+  rows: InboundRow[] | undefined;
+  pending: boolean;
+  error: string | null;
+  done: string | null;
+  onReceive: (requestId: string) => void;
+}) {
+  return (
+    <div className="space-y-3">
+      {!kioskId ? (
+        <p className="text-body-sm text-on-surface-variant">請先選擇站點。</p>
+      ) : rows === undefined ? (
+        <p className="text-body-sm text-on-surface-variant">正在載入待點收紀錄。</p>
+      ) : rows.length === 0 ? (
+        <p className="text-body-sm text-on-surface-variant">{kioskName}沒有待點收的發出紀錄。</p>
+      ) : (
+        <ul className="space-y-2">
+          {rows.map((row) => (
+            <li
+              key={row.request_id}
+              className="flex items-center justify-between gap-3 rounded-lg border border-outline-variant p-3"
+            >
+              <span className="min-w-0">
+                <span className="block font-mono text-label-md font-bold text-primary">{row.request_id}</span>
+                <span className="block truncate text-title-md font-semibold text-on-surface">
+                  {row.part_id} {row.part_name}
+                </span>
+                <span className="block text-body-sm tabular-nums text-on-surface-variant">{row.qty} 件</span>
+              </span>
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => onReceive(row.request_id)}
+                className="h-9 shrink-0 rounded-lg bg-primary-container px-3 text-label-lg text-on-primary hover:bg-secondary disabled:opacity-60"
+              >
+                點收
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {error ? <p className="text-body-sm text-error">{error}</p> : null}
+      {done ? <p className="rounded-lg bg-tertiary-fixed p-3 text-label-md text-on-tertiary-fixed">{done}</p> : null}
+    </div>
   );
 }
 

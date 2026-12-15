@@ -69,7 +69,7 @@ export default function WarehousePage() {
       <section className="rounded-xl border border-slate-200 bg-white p-4">
         <h1 className="text-xl font-semibold text-slate-900">站點實倉庫存</h1>
         <p className="mt-1 text-sm text-slate-600">
-          每列約等於該站此零件 7 日用量。這批數量唔計入中央倉雷達。維修核銷減本站現貨；到貨點收由中央倉調入本站。
+          每列約等於該站此零件 7 日用量。這批數量唔計入中央倉雷達。維修核銷減本站現貨；到貨點收只在確認已發出的申請後入帳。
         </p>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-wrap items-end gap-4">
